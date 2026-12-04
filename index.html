@@ -1,0 +1,1799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd43b">
+<title>FIX-ON Batticaloa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: mobile-first app shell. Teal brand blocks, amber only for the main action, one tinted colour per service group */
+:root{
+  --bg:#f4f7f8; --surface:#ffffff; --soft:#eef4f5; --ink:#132326; --muted:#55686b; --line:#d8e2e3; --track:#c9d6d8;
+  --brand:#0d5c63; --brand-deep:#0a4a50; --brand-soft:#e3f0f0; --on-brand:#ffffff;
+  --amber:#f2a516; --amber-ink:#2a1d00; --ok:#1d7a4a; --ok-soft:#dcf2e5; --err:#b3261e; --soon:#8a5a00; --soon-soft:#fdf1d8;
+  --g1-bg:#e7f0fb; --g1:#1f5fa8; --g2-bg:#fbeee4; --g2:#a6500f; --g3-bg:#e3f2f0; --g3:#0d5c63;
+  --g4-bg:#f1ecfb; --g4:#6343ad; --g5-bg:#e6f4e7; --g5:#2c6e32; --g6-bg:#f5efe0; --g6:#7c5f0d;
+  --display:"Anek Tamil","Noto Sans Tamil","Noto Sans",system-ui,sans-serif;
+  --body:"Noto Sans Tamil","Noto Sans",system-ui,sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1517; --surface:#12201f; --soft:#172a2b; --ink:#e6eeee; --muted:#9db0b2; --line:#253b3d; --track:#4a6569;
+  --brand:#2f8f97; --brand-deep:#1d6a71; --brand-soft:#16302f; --on-brand:#ffffff;
+  --amber:#f5b335; --amber-ink:#241800; --ok:#57c28a; --ok-soft:#173826; --err:#ff8a80; --soon:#f2c46b; --soon-soft:#3a2d10;
+  --g1-bg:#16263a; --g1:#8db8ec; --g2-bg:#33231a; --g2:#f0a571; --g3-bg:#123030; --g3:#6fc5cb;
+  --g4-bg:#251f38; --g4:#b9a4f0; --g5-bg:#18301b; --g5:#8fd395; --g6-bg:#30291a; --g6:#e2c46a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1517; --surface:#12201f; --soft:#172a2b; --ink:#e6eeee; --muted:#9db0b2; --line:#253b3d; --track:#4a6569;
+  --brand:#2f8f97; --brand-deep:#1d6a71; --brand-soft:#16302f; --on-brand:#ffffff;
+  --amber:#f5b335; --amber-ink:#241800; --ok:#57c28a; --ok-soft:#173826; --err:#ff8a80; --soon:#f2c46b; --soon-soft:#3a2d10;
+  --g1-bg:#16263a; --g1:#8db8ec; --g2-bg:#33231a; --g2:#f0a571; --g3-bg:#123030; --g3:#6fc5cb;
+  --g4-bg:#251f38; --g4:#b9a4f0; --g5-bg:#18301b; --g5:#8fd395; --g6-bg:#30291a; --g6:#e2c46a; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--brand)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;text-decoration:none;border:1.5px solid transparent;text-align:center}
+.btn-main{background:var(--amber);color:var(--amber-ink)}
+.btn-main:hover{filter:brightness(1.05)}
+.btn-line{border-color:var(--brand);color:var(--brand);background:none}
+.btn-white{background:var(--surface);color:var(--brand)}
+.btn-block{width:100%}
+.linkbtn{background:none;border:0;color:var(--brand);font-weight:600;min-height:44px;padding:0;text-decoration:underline}
+.linkbtn:disabled{color:var(--muted);text-decoration:none;cursor:default}
+.iconbtn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:0;background:none;color:var(--ink)}
+.iconbtn:hover{background:var(--soft)}
+
+/* header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:none;border:0;padding:0}
+.logo .mark{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--brand);color:var(--on-brand);font-family:var(--display);font-weight:800;font-size:21px}
+.logo b{font-family:var(--display);font-weight:800;font-size:23px;letter-spacing:.4px;line-height:1}
+.logo small{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.top .right{display:flex;align-items:center;gap:6px}
+.me{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-weight:700;font-family:var(--display);border:0}
+.subbar{display:flex;align-items:center;gap:8px;padding-block:12px}
+.subbar h1{font-size:21px}
+.subbar .iconbtn{font-size:30px;line-height:1}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgb(0 0 0 / .45);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(330px,88vw);z-index:41;background:var(--surface);display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) 16px;overflow-y:auto;gap:6px}
+.drawer .who{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--brand-soft);margin-bottom:8px}
+.drawer .who .me{width:44px;height:44px;font-size:18px;background:var(--surface)}
+.drawer .who b{display:block}
+.drawer .who span{font-size:13px;color:var(--muted)}
+.drawer nav{display:flex;flex-direction:column}
+.drawer nav button{display:flex;align-items:center;gap:14px;min-height:50px;border:0;background:none;text-align:left;padding:0 10px;border-radius:10px;font-weight:500}
+.drawer nav button:hover{background:var(--soft)}
+.drawer nav svg{color:var(--brand);flex:none}
+.drawer h4{margin:14px 10px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:0 6px}
+.seg button{flex:1;border:0;background:none;min-height:42px;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
+.seg button:disabled{color:var(--muted);cursor:default;font-size:12px}
+
+/* banner carousel */
+.banner{margin-top:16px}
+.slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--r)}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;border-radius:var(--r);padding:22px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:180px;color:var(--on-brand);position:relative;overflow:hidden}
+.slide.s1{background:var(--brand)}
+.slide.s2{background:#1f4f8a}
+.slide.s3{background:#7a3f12}
+.slide .k{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.slide h2{font-size:24px;font-weight:800;margin:6px 0}
+.slide p{font-size:14px;opacity:.9;max-width:34ch}
+.slide .btn{margin-top:14px;min-height:42px;padding:0 16px;font-size:14px}
+.slide .art{width:96px;height:96px;border-radius:50%;background:rgb(255 255 255 / .14);display:grid;place-items:center;flex:none}
+.slide .art svg{width:52px;height:52px}
+.slide::after{content:"";position:absolute;right:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;border:26px solid rgb(255 255 255 / .07)}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.dots button{width:8px;height:8px;border-radius:8px;border:0;padding:0;background:var(--track);transition:width .2s}
+.dots button[aria-current="true"]{width:22px;background:var(--brand)}
+
+/* three main cards */
+.mains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.maincard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 8px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);box-shadow:0 2px 6px rgb(0 0 0 / .04);min-width:0}
+.maincard .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+.maincard b{font-family:var(--display);font-size:16px;line-height:1.25}
+.maincard .ms{font-size:12px;color:var(--muted);line-height:1.35}
+.maincard.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.maincard.on .ic{background:rgb(255 255 255 / .16);color:var(--on-brand)}
+.maincard.on .ms{color:var(--on-brand);opacity:.85}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;line-height:1.5}
+.pill.soon{background:var(--soon-soft);color:var(--soon)}
+.pill.live{background:var(--ok-soft);color:var(--ok)}
+
+/* search card */
+.search{margin-top:20px;background:var(--brand);color:var(--on-brand);border-radius:24px;padding:22px 18px 20px;display:grid;gap:14px}
+.search h2{font-size:22px}
+.search label{font-size:15px;font-weight:600}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ctrl{display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--ink);border-radius:12px;padding:0 12px;min-height:50px}
+.ctrl svg{flex:none;color:var(--brand)}
+.ctrl select,.ctrl input{flex:1;min-width:0;border:0;background:none;min-height:50px;outline:none;padding:0}
+.search .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.search .btn{min-height:52px;font-size:17px}
+
+/* section heads */
+.sec{margin-top:32px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.head h2{font-size:24px;font-weight:700}
+.head .linkbtn{font-size:14px;white-space:nowrap}
+.sub{color:var(--muted);font-size:14px}
+
+/* filter chips */
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:12px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* service tiles */
+.group{margin-bottom:22px}
+.group h3{font-size:16px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.group h3 i{width:10px;height:10px;border-radius:3px;flex:none}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{position:relative;min-width:0}
+.tile-main{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px 6px 14px;border:0;border-radius:var(--r);background:var(--surface);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line) inset;text-align:center;min-height:132px}
+.tile-main:hover{box-shadow:0 0 0 1.5px var(--brand) inset}
+.tile .ico{width:54px;height:54px;border-radius:16px;display:grid;place-items:center}
+.tile .ico svg{width:30px;height:30px}
+.tile .tname{font-size:13.5px;line-height:1.3;font-weight:500}
+.tile .pill{pointer-events:none;position:absolute;top:0;left:0;border-radius:var(--r) 0 12px 0;padding:3px 10px}
+.tile-info{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--brand);display:grid;place-items:center;padding:0}
+.tile.dim .ico{filter:saturate(.75)}
+.c1{background:var(--g1-bg);color:var(--g1)}.c2{background:var(--g2-bg);color:var(--g2)}.c3{background:var(--g3-bg);color:var(--g3)}
+.c4{background:var(--g4-bg);color:var(--g4)}.c5{background:var(--g5-bg);color:var(--g5)}.c6{background:var(--g6-bg);color:var(--g6)}
+.d1{background:var(--g1)}.d2{background:var(--g2)}.d3{background:var(--g3)}.d4{background:var(--g4)}.d5{background:var(--g5)}.d6{background:var(--g6)}
+
+/* feed */
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.post{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.post .pic{height:96px;display:grid;place-items:center}
+.post .pic svg{width:46px;height:46px}
+.post .body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.post .meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.post h3{font-size:17px;font-weight:700}
+.post p{font-size:14px;color:var(--muted)}
+.post .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 14px}
+.post .foot button{border:0;background:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);min-height:40px;padding:0}
+.post .go{color:var(--brand)!important;font-weight:600}
+.tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 8px}
+.t-tip{background:var(--g3-bg);color:var(--g3)}.t-offer{background:var(--soon-soft);color:var(--soon)}.t-news{background:var(--g1-bg);color:var(--g1)}
+
+/* how it works / provider band */
+.how{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px 18px;display:grid;gap:16px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;min-width:0}
+.steps li::before{content:counter(s);flex:none;width:34px;height:34px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-weight:700}
+.steps b{display:block}
+.steps span{font-size:14px;color:var(--muted)}
+.band{margin-top:32px;border-radius:24px;background:var(--amber);color:var(--amber-ink);padding:22px 18px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.band h2{font-size:22px}
+.band p{font-size:14px;margin-top:4px;max-width:40ch}
+.band .btn{background:var(--amber-ink);color:var(--amber)}
+
+/* footer */
+.footer{margin-top:40px;background:var(--brand-deep);color:var(--on-brand);padding-block:32px calc(110px + env(safe-area-inset-bottom,0px))}
+.footer .wrap{display:grid;gap:22px}
+.footer .logo{color:var(--on-brand)}
+.footer .logo .mark{background:var(--on-brand);color:var(--brand-deep)}
+.footer .logo small{color:var(--on-brand);opacity:.7}
+.footer .contact{display:grid;gap:4px;font-size:15px;opacity:.9}
+.footer .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
+.footer .cols button{background:none;border:0;color:var(--on-brand);opacity:.85;text-align:left;padding:0;min-height:36px;font-size:14px}
+.footer .cols button:hover{opacity:1;text-decoration:underline}
+.footer .fine{font-size:12px;opacity:.65}
+
+/* install bar */
+.install{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--brand);color:var(--on-brand);padding:12px max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.install .in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.install .txt{flex:1;min-width:0}
+.install b{display:block;font-family:var(--display);font-size:17px;line-height:1.25}
+.install span{font-size:13px;opacity:.85}
+.install .iconbtn{color:var(--on-brand);flex:none}
+.install .iconbtn:hover{background:rgb(255 255 255 / .12)}
+.install .btn{min-height:44px;padding:0 14px;font-size:14px;flex:none}
+
+/* sheet */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;background:var(--surface);border-radius:22px 22px 0 0;max-height:86vh;overflow-y:auto;padding:10px max(18px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+.sheet .grab{width:44px;height:5px;border-radius:5px;background:var(--track);margin:0 auto 14px}
+.sheet .in{max-width:560px;margin:0 auto;display:grid;gap:14px}
+.sheet .top2{display:flex;gap:14px;align-items:center}
+.sheet .top2 .ico{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;flex:none}
+.sheet .top2 .ico svg{width:32px;height:32px}
+.sheet h2{font-size:22px}
+.kv{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kv div{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;font-size:14px}
+.kv div+div{border-top:1px solid var(--line)}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:600;text-align:right}
+.scrim2{position:fixed;inset:0;background:rgb(0 0 0 / .45);z-index:50}
+
+/* list pages */
+.page{padding-bottom:24px}
+.provider{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px;min-width:0}
+.provider .row1{display:flex;gap:12px;align-items:center}
+.avatar{flex:none;width:56px;height:56px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:700;font-family:var(--display);font-size:22px}
+.provider h3{font-size:18px}
+.meta2{font-size:13px;color:var(--muted)}
+.tier{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;text-transform:uppercase;letter-spacing:.04em}
+.tier.top{background:var(--soon-soft);color:var(--soon)}.tier.ver{background:var(--ok-soft);color:var(--ok)}.tier.new{background:var(--soft);color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px 0;font-variant-numeric:tabular-nums}
+.stats b{display:block;font-size:16px}
+.stats span{font-size:12px;color:var(--muted)}
+.stats div+div{border-left:1px solid var(--line)}
+.skills{display:flex;flex-wrap:wrap;gap:6px}
+.skills span{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.price{display:flex;justify-content:space-between;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.price b{font-size:17px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.empty{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px 20px;display:grid;gap:12px;justify-items:center;text-align:center}
+.empty .ico{width:84px;height:84px;border-radius:24px;display:grid;place-items:center}
+.empty .ico svg{width:42px;height:42px}
+.empty h2{font-size:22px}
+.empty p{color:var(--muted);max-width:38ch}
+
+/* forms */
+.formbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+form.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f.full{grid-column:1/-1}
+.f label,.flabel{font-weight:600;font-size:15px}
+.inp{border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);min-height:48px;width:100%}
+textarea.inp{min-height:100px;resize:vertical}
+.inp:focus{border-color:var(--brand);outline:none}
+.err{color:var(--err);font-size:13px}
+.note{font-size:13px;color:var(--muted)}
+.chosen{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:var(--brand-soft)}
+.chosen .avatar{width:44px;height:44px;font-size:18px;background:var(--surface)}
+.msg{white-space:pre-wrap;font-family:var(--body);font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0;overflow-x:auto}
+.ok{display:grid;gap:12px;justify-items:center;text-align:center}
+.bsteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.bsteps i{height:5px;border-radius:5px;background:var(--track)}
+.bsteps i.on{background:var(--ok)}
+.stars{display:flex;gap:4px}
+.stars button{border:0;background:none;color:var(--amber);padding:4px;min-width:44px;min-height:44px}
+.flabel{font-weight:600;font-size:14px}
+.ok .tick{width:72px;height:72px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center}
+
+/* onboarding */
+.onb{display:flex;justify-content:center;padding-block:28px 40px;min-height:100vh}
+.onb .panel{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px}
+.onb h2{font-size:28px;font-weight:800}
+.brandbox{display:flex;flex-direction:column;gap:14px;padding:28px 20px;border-radius:24px;background:var(--brand);color:var(--on-brand);position:relative;overflow:hidden}
+.brandbox::after{content:"";position:absolute;right:-50px;top:-50px;width:190px;height:190px;border-radius:50%;border:28px solid rgb(255 255 255 / .08)}
+.brandbox .mark{display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:var(--on-brand);color:var(--brand);font-family:var(--display);font-weight:800;font-size:28px}
+.brandbox h1{font-size:34px;font-weight:800}
+.brandbox p{opacity:.9;max-width:30ch}
+.langpick{display:flex;flex-direction:column;gap:10px}
+.langpick button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:64px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--surface);padding:0 18px;text-align:left}
+.langpick button:hover:not(:disabled){border-color:var(--brand)}
+.langpick button:disabled{opacity:.6;cursor:default}
+.langpick b{font-family:var(--display);font-size:21px}
+.langpick span{font-size:13px;color:var(--muted)}
+.stepnum{font-size:12px;color:var(--brand);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.bar-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bar-steps i{height:5px;border-radius:5px;background:var(--track)}
+.bar-steps i.on{background:var(--brand)}
+.back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:none;border:0;min-height:44px;padding:0;font-weight:600}
+.phonebox{display:flex;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
+.phonebox:focus-within{border-color:var(--brand)}
+.phonebox span{display:flex;align-items:center;padding:0 12px;border-right:1px solid var(--line);font-weight:600}
+.phonebox input{border:0;background:none;min-height:50px;flex:1;min-width:0;padding:0 12px;font-size:18px;letter-spacing:.03em;outline:none}
+.otp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.otp input{text-align:center;font-size:22px;font-weight:700;padding:0;min-height:56px}
+.demo{font-size:13px;background:var(--brand-soft);border-radius:8px;padding:10px 12px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--brand)}
+
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;max-width:90vw}
+
+@media (min-width:760px){
+  .slide{padding:30px 34px;min-height:220px}
+  .slide h2{font-size:32px}
+  .slide .art{width:140px;height:140px}.slide .art svg{width:72px;height:72px}
+  .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .search{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+  .search h2{grid-column:1/-1}
+  .search .two{display:contents}
+  .maincard{flex-direction:row;text-align:left;padding:18px;gap:14px}
+}
+@media (max-width:420px){form.grid{grid-template-columns:1fr}.search .two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* availability, projects, hints, WhatsApp button */
+.avail{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ok)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--track);flex:none}.dot.on{background:var(--ok)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.slot{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;min-height:58px;padding:6px 8px;display:grid;align-content:center;font-weight:600;font-size:14px;text-align:center}
+.slot small{font-size:11px;font-weight:600;color:var(--muted)}
+.slot.free{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}.slot.free small{color:var(--ok)}
+.slot.sel{background:var(--ok);border-color:var(--ok);color:#fff}.slot.sel small{color:#fff}
+.slot.booked,.slot.off,.slot.past{background:var(--soft);color:var(--muted);border-style:dashed;cursor:not-allowed}
+.chip.dim{opacity:.55}
+.sh{font-size:17px;margin-bottom:8px}
+.proj{display:grid;gap:8px}
+.pj{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px}
+.pj .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}.pj .ico svg{width:24px;height:24px}
+.hint{font-size:13px;border-radius:10px;padding:10px 12px;font-weight:600}
+.hint.ok{background:var(--ok-soft);color:var(--ok)}.hint.warn{background:var(--soon-soft);color:var(--soon)}
+.hint.err{background:color-mix(in srgb,var(--err) 14%,var(--surface));color:var(--err)}
+.fab{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;box-shadow:0 6px 18px rgb(0 0 0 / .25)}
+.fab svg{width:26px;height:26px}
+.provider .btns{display:flex;gap:8px}
+.scope{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.scope li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--soft)}.scope li b{white-space:nowrap}.scope small{font-weight:400;color:var(--muted)}
+.tools{display:grid;gap:10px}.sbox,.prow input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid var(--soft);background:var(--card,var(--soft));color:inherit;font:inherit}.prow{display:flex;gap:8px;align-items:end}.prow label{flex:1;font-size:12px;color:var(--muted);display:grid;gap:4px}mark{background:var(--amber);color:var(--amber-ink);border-radius:3px;padding:0 2px}
+.langsw{display:flex;border:1.5px solid var(--amber);border-radius:999px;overflow:hidden;margin-right:6px}.langsw button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;font-size:13px;padding:7px 12px;min-height:36px;cursor:pointer}.langsw button[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink)}
+.scope li{padding:0;background:none}.sc{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 12px;border:0;border-radius:12px;background:var(--soft);color:inherit;font:inherit;text-align:left;cursor:pointer}.sc span{flex:1}.sc b{white-space:nowrap}.cb{width:20px;height:20px;border-radius:6px;border:2px solid var(--muted);flex:none;display:grid;place-items:center}.sc[aria-pressed="true"]{outline:2px solid var(--amber)}.sc[aria-pressed="true"] .cb{background:var(--amber);border-color:var(--amber)}.sc[aria-pressed="true"] .cb::after{content:"✓";font-size:13px;line-height:1;color:var(--amber-ink)}
+.selbar{margin-top:8px;font-size:14px;font-weight:700}.chosenScope{margin-top:10px}
+.pjw{display:grid;gap:8px;margin-bottom:12px}.pph{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pph figure{margin:0;position:relative}.pph img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;display:block}.pph figcaption{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:2px 8px;border-radius:999px}
+.chatlog{display:grid;gap:6px;max-height:38vh;overflow:auto;padding:10px;background:var(--soft);border-radius:12px;min-height:96px;align-content:start;margin:8px 0}.chatlog .m{max-width:82%;padding:8px 12px;border-radius:14px;font-size:15px;overflow-wrap:anywhere}.m.c{justify-self:end;background:var(--amber);color:var(--amber-ink)}.m.p{justify-self:start;background:var(--surface);border:1px solid var(--soft)}.chatin{display:flex;gap:8px;margin-bottom:8px}
+</style>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<!-- ============ FIRST-TIME SETUP ============ -->
+<div class="onb wrap" id="onb" hidden>
+  <div class="panel" id="s-lang">
+    <div class="brandbox">
+      <div class="mark">F</div>
+      <h1>FIX-ON</h1>
+      <p>Every trade, one place · ஒவ்வொரு தேவைக்கும் ஒரே இடம்</p>
+    </div>
+    <h2 style="font-size:21px">Choose your language · மொழியைத் தேர்ந்தெடுங்கள்</h2>
+    <div class="langpick">
+      <button type="button" data-pick-lang="ta"><b>தமிழ்</b><span>Tamil</span></button>
+      <button type="button" data-pick-lang="en"><b>English</b><span>ஆங்கிலம்</span></button>
+      <button type="button" data-pick-lang="si"><b>සිංහල</b><span>Sinhala</span></button>
+    </div>
+  </div>
+
+  <form class="panel" id="s-phone" novalidate hidden>
+    <button type="button" class="back" data-go="s-lang">‹ <span data-i="back"></span></button>
+    <div class="bar-steps"><i class="on"></i><i></i><i></i></div>
+    <span class="stepnum" data-i="step1"></span>
+    <h2 data-i="pH"></h2>
+    <p class="sub" data-i="pSub"></p>
+    <div class="f">
+      <label for="o-phone" data-i="lPhone"></label>
+      <div class="phonebox"><span>+94</span><input id="o-phone" inputmode="numeric" autocomplete="tel-national" placeholder="77 123 4567" value="77 123 4567"></div>
+      <div class="err" id="e-o-phone"></div>
+    </div>
+    <button class="btn btn-main" type="submit" data-i="pBtn"></button>
+    <p class="note" data-i="pTerms"></p>
+    <button type="button" class="linkbtn" id="guest" data-i="guest"></button>
+  </form>
+
+  <form class="panel" id="s-otp" novalidate hidden>
+    <button type="button" class="back" data-go="s-phone">‹ <span data-i="back"></span></button>
+    <div class="bar-steps"><i class="on"></i><i class="on"></i><i></i></div>
+    <span class="stepnum" data-i="step2"></span>
+    <h2 data-i="oH"></h2>
+    <p class="sub"><span data-i="oSub"></span> <b id="o-sent"></b></p>
+    <div class="otp" id="otp" role="group" aria-label="6-digit code">
+      <input class="inp" inputmode="numeric" maxlength="1" aria-label="Digit 1" id="d1"><input class="inp" inputmode="numeric" maxlength="1" aria-label="Digit 2" id="d2"><input class="inp" inputmode="numeric" maxlength="1" aria-label="Digit 3" id="d3"><input class="inp" inputmode="numeric" maxlength="1" aria-label="Digit 4" id="d4"><input class="inp" inputmode="numeric" maxlength="1" aria-label="Digit 5" id="d5"><input class="inp" inputmode="numeric" maxlength="1" aria-label="Digit 6" id="d6">
+    </div>
+    <div class="err" id="e-otp"></div>
+    <p class="demo" data-i="oDemo"></p>
+    <button class="btn btn-main" type="submit" data-i="oBtn"></button>
+    <button type="button" class="linkbtn" id="resend" disabled></button>
+  </form>
+
+  <form class="panel" id="s-profile" novalidate hidden>
+    <button type="button" class="back" data-go="s-otp">‹ <span data-i="back"></span></button>
+    <div class="bar-steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <span class="stepnum" data-i="step3"></span>
+    <h2 data-i="fH"></h2>
+    <p class="sub" data-i="fSub"></p>
+    <div class="f"><label for="o-name" data-i="lName"></label><input class="inp" id="o-name" autocomplete="name" placeholder="Kumar"><div class="err" id="e-o-name"></div></div>
+    <div class="f"><label for="o-area" data-i="lArea"></label><select class="inp" id="o-area"></select></div>
+    <label class="check" for="o-agree"><input type="checkbox" id="o-agree"><span data-i="fAgree"></span></label>
+    <div class="err" id="e-o-agree"></div>
+    <button class="btn btn-main" type="submit" data-i="fBtn"></button>
+  </form>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="wrap">
+      <button type="button" class="logo" data-nav="home" aria-label="FIX-ON home">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="26" height="26" fill="none"><path d="M7 24V8h17M7 15h12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="m18 24 3-5 4 2" stroke="#ffd43b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>FIX-ON</b><small data-i="tagline"></small></span>
+      </button>
+      <nav class="desktopnav" aria-label="Primary navigation"><button data-nav="home" data-i="nHome"></button><button data-scroll="services" data-i="nAll"></button><button data-nav="bookings" data-i="myB"></button><button data-nav="feed" data-i="feedH"></button></nav>
+      <div class="right">
+        <div class="langsw" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ta" aria-pressed="false">தமிழ்</button><button type="button" data-lang="si" aria-pressed="false">සිං</button></div>
+        <button type="button" class="me" id="me" hidden></button>
+        <button type="button" class="iconbtn" id="menuBtn" aria-label="Menu" aria-expanded="false">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap"><div class="demo-banner"><span data-i="demoBanner"></span><button type="button" class="btn btn-line" data-demo-login data-i="demoLogin"></button></div></div>
+  <!-- HOME -->
+  <a class="fab" id="fab" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg></a>
+  <main class="view" id="v-home">
+    <div class="wrap">
+      <div class="mobile-context"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><label for="mobileArea" data-i="lArea"></label><select id="mobileArea" aria-label="Service area"></select></div>
+      <div class="home-lead">
+      <form class="search" id="find" novalidate>
+        <h2 data-i="findH"></h2>
+        <div class="field">
+          <label for="q-cat" data-i="lService"></label>
+          <div class="ctrl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><select id="q-cat"></select></div>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="q-area" data-i="lArea"></label>
+            <div class="ctrl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><select id="q-area"></select></div>
+          </div>
+          <div class="field">
+            <label for="q-date" data-i="dateOptional"></label>
+            <div class="ctrl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><input type="date" id="q-date"></div>
+          </div>
+        </div>
+        <button class="btn btn-main" type="submit" data-i="findBtn"></button>
+      </form>
+
+      <section class="banner" aria-label="Welcome">
+        <div class="slides" id="slides"></div>
+        <div class="dots" id="dots" hidden></div>
+      </section>
+
+      </div>
+      <section class="sec" id="services">
+        <div class="head services-head"><div><h2 id="servicesTitle"></h2><p class="sub" id="allSub"></p></div><button class="btn btn-line" type="button" id="serviceExpand" data-i="showAll"></button></div><div class="service-tools" id="serviceTools"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="serviceSearch" class="inp" type="search" data-placeholder="serviceSearch" aria-label="Search services"></div>
+        <div id="groups"></div>
+      </section>
+
+      <div class="mains">
+        <button type="button" class="maincard on" data-scroll="find">
+          <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9a4 4 0 0 1-2-2z"/></svg></span>
+          <span><b data-i="m1"></b><br><span class="ms" data-i="m1s"></span></span>
+        </button>
+        <button type="button" class="maincard" id="qmBtn">
+          <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+          <span><b data-i="m2"></b><br><span class="ms" data-i="m2s"></span></span>
+        </button>
+        <button type="button" class="maincard" data-nav="feed">
+          <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h12v14H6a2 2 0 0 1-2-2zM16 9h4v8a2 2 0 0 1-2 2h-2M7 9h6M7 13h6"/></svg></span>
+          <span><b data-i="m3"></b><br><span class="ms" data-i="m3s"></span></span>
+        </button>
+      </div>
+
+      <section class="sec">
+        <div class="head"><div><h2 data-i="feedH"></h2><p class="sub" data-i="feedSub"></p></div><button type="button" class="linkbtn" data-nav="feed" data-i="seeAll"></button></div>
+        <div class="posts" id="feedPreview"></div>
+      </section>
+
+      <section class="sec" id="how">
+        <div class="how">
+          <h2 data-i="howH"></h2>
+          <ol class="steps">
+            <li><div><b data-i="s1"></b><span data-i="s1d"></span></div></li>
+            <li><div><b data-i="s2"></b><span data-i="s2d"></span></div></li>
+            <li><div><b data-i="s3"></b><span data-i="s3d"></span></div></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band">
+        <div><h2 data-i="provBandH"></h2><p data-i="provBandP"></p></div>
+        <button type="button" class="btn" data-provider-join data-i="provBandBtn"></button>
+      </section>
+    </div>
+  </main>
+
+  <!-- CATEGORY (providers or coming soon) -->
+  <main class="view page" id="v-cat" hidden>
+    <div class="wrap">
+      <div class="subbar"><button type="button" class="iconbtn" data-nav="home" aria-label="Back">‹</button><h1 id="catTitle"></h1></div>
+      <div id="catBody"></div>
+    </div>
+  </main>
+
+  <!-- BOOK -->
+  <main class="view page" id="v-book" hidden>
+    <div class="wrap">
+      <div class="subbar"><button type="button" class="iconbtn" id="bookBack" aria-label="Back">‹</button><h1 data-i="bookH"></h1></div>
+      <ol class="booking-journey" aria-label="Booking progress"><li class="complete"><span>1</span><b data-i="lService"></b></li><li class="current" aria-current="step"><span>2</span><b data-i="detailsStep"></b></li><li><span>3</span><b data-i="confirmStep"></b></li></ol>
+      <div class="formbox">
+        <form class="grid" id="form" novalidate>
+          <div class="f full" id="chosenBox"></div>
+          <div class="f"><label for="name" data-i="lName"></label><input class="inp" id="name" autocomplete="name"><div class="err" id="e-name"></div></div>
+          <div class="f"><label for="phone" data-i="lPhone"></label><input class="inp" id="phone" inputmode="tel" autocomplete="tel" placeholder="07X XXX XXXX"><div class="err" id="e-phone"></div></div>
+          <div class="f"><label for="area" data-i="lArea"></label><select class="inp" id="area"></select></div>
+          <div class="f"><label for="when" data-i="lWhen"></label><input class="inp" id="when" type="datetime-local"><div class="err" id="e-when"></div></div>
+          <div class="f full" id="slotBox" hidden></div>
+          <div class="f full"><div class="hint" id="whenHint" hidden></div></div>
+          <div class="f full"><label for="address" data-i="lAddress"></label><input class="inp" id="address" placeholder="12, Lady Manning Drive"><div class="err" id="e-address"></div></div>
+          <div class="f full"><label for="problem" data-i="lProblem"></label><textarea class="inp" id="problem" placeholder="Kitchen socket sparking, 2 points not working"></textarea><div class="err" id="e-problem"></div></div>
+          <div class="f full"><p class="demo" data-i="payNote"></p></div>
+          <div class="f full"><button class="btn btn-main" type="submit" data-i="submit"></button></div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- SENT -->
+  <main class="view page" id="v-sent" hidden>
+    <div class="wrap" style="max-width:560px">
+      <div class="subbar"><button type="button" class="iconbtn" data-nav="book" aria-label="Back">‹</button><h1 data-i="okH"></h1></div>
+      <div class="formbox ok">
+        <span class="tick"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+        <h2 id="okTitle"></h2>
+        <p class="sub" id="okText"></p>
+        <button type="button" class="btn btn-main btn-block" data-nav="bookings" data-i="trackBtn"></button>
+        <details hidden style="width:100%;text-align:left"><summary class="note" style="cursor:pointer" data-i="waAlso"></summary>
+          <pre class="msg" id="msg" style="margin-top:10px"></pre>
+          <a class="btn btn-line btn-block" id="wa" target="_blank" rel="noopener" data-i="waBtn" style="margin-top:10px"></a></details>
+        <p class="note" data-i="okNote"></p>
+      </div>
+    </div>
+  </main>
+
+  <!-- MY BOOKINGS -->
+  <main class="view page" id="v-bookings" hidden>
+    <div class="wrap">
+      <div class="subbar"><button type="button" class="iconbtn" data-nav="home" aria-label="Back">‹</button><h1 data-i="myB"></h1></div>
+      <p class="note" style="margin-bottom:12px" data-i="liveNote"></p>
+      <div class="plist" id="myList"></div>
+    </div>
+  </main>
+
+  <!-- DEMO PROVIDER WORKSPACE -->
+  <main class="view page" id="v-provider" hidden><div class="wrap"><div class="subbar"><button type="button" class="iconbtn" data-nav="home" aria-label="Back">‹</button><h1 data-i="providerPortal"></h1></div><div id="providerBody"></div></div></main>
+  <!-- DEMO ADMIN WORKSPACE -->
+  <main class="view page" id="v-admin" hidden><div class="wrap"><div class="subbar"><button type="button" class="iconbtn" data-nav="home" aria-label="Back">‹</button><h1 data-i="adminPortal"></h1></div><div id="adminBody"></div></div></main>
+  <!-- FEED -->
+  <main class="view page" id="v-feed" hidden>
+    <div class="wrap">
+      <div class="subbar"><button type="button" class="iconbtn" data-nav="home" aria-label="Back">‹</button><h1 data-i="feedH"></h1></div>
+      <div class="chips" role="group" aria-label="Filter posts">
+        <button type="button" class="chip" data-feed="all" aria-pressed="true" data-i="fAll"></button>
+        <button type="button" class="chip" data-feed="tip" aria-pressed="false" data-i="tTip"></button>
+        <button type="button" class="chip" data-feed="offer" aria-pressed="false" data-i="tOffer"></button>
+        <button type="button" class="chip" data-feed="news" aria-pressed="false" data-i="tNews"></button>
+      </div>
+      <div class="posts" id="feedAll"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="logo"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="26" height="26" fill="none"><path d="M7 24V8h17M7 15h12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="m18 24 3-5 4 2" stroke="#ffd43b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>FIX-ON</b><small data-i="tagline"></small></span></div>
+      <div class="contact"><span id="footPhone"></span><span data-i="footHours"></span></div>
+      <div class="cols">
+        <button type="button" data-nav="home" data-i="nHome"></button>
+        <button type="button" data-scroll="services" data-i="nAll"></button>
+        <button type="button" data-nav="feed" data-i="feedH"></button>
+        <button type="button" data-scroll="how" data-i="howH"></button>
+        <button type="button" data-provider-join data-i="nProv"></button>
+        <button type="button" data-legal data-i="nTerms"></button>
+        <button type="button" data-legal data-i="nPrivacy"></button>
+        <button type="button" data-legal data-i="nRules"></button>
+      </div>
+      <p class="fine"><button type="button" class="linkbtn" data-nav="provider" data-i="providerPortal"></button> · <button type="button" class="linkbtn" data-nav="admin" data-i="adminPortal"></button></p>
+      <p class="fine">© 2026 FIX-ON · Batticaloa pilot</p>
+    </div>
+  </footer>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation"><button data-nav="home"><span data-icon="home"></span><span data-i="nHome"></span></button><button data-scroll="services"><span data-icon="grid"></span><span data-i="nAll"></span></button><button data-nav="bookings"><span data-icon="cal"></span><span data-i="myB"></span></button><button id="mobileAccount"><span data-icon="user"></span><span data-i="account"></span></button></nav>
+  <div class="install" id="install" hidden>
+    <div class="in">
+      <button type="button" class="iconbtn" id="installX" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="txt"><b data-i="instH"></b><span data-i="instP"></span></div>
+      <button type="button" class="btn btn-white" id="installHow" data-i="instBtn"></button>
+    </div>
+  </div>
+</div>
+
+<!-- drawer -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Menu">
+  <div style="display:flex;justify-content:flex-end"><button type="button" class="iconbtn" id="menuX" aria-label="Close menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="who"><span class="me" id="me2">?</span><div><b id="whoName"></b><span id="whoSub"></span></div></div>
+  <nav>
+    <button type="button" data-nav="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg><span data-i="nHome"></span></button>
+    <button type="button" data-scroll="services"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span data-i="nAll"></span></button>
+    <button type="button" data-nav="book" data-fresh><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span data-i="m1"></span></button>
+    <button type="button" data-nav="bookings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span data-i="myB"></span></button>
+    <button type="button" data-nav="feed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h12v14H6a2 2 0 0 1-2-2zM16 9h4v8a2 2 0 0 1-2 2h-2"/></svg><span data-i="feedH"></span></button>
+    <button type="button" data-scroll="how"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17v.5"/></svg><span data-i="howH"></span></button>
+    <button type="button" data-provider-join><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M5 18v-3a7 7 0 0 1 14 0v3M10 8V5h4v3"/></svg><span data-i="nProv"></span></button>
+    <button type="button" id="helpBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg><span data-i="nHelp"></span></button>
+  </nav>
+  <h4 data-i="nLang"></h4>
+  <div class="seg" role="group" aria-label="Language">
+    <button type="button" data-lang="ta" aria-pressed="false">தமிழ்</button>
+    <button type="button" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" data-lang="si" aria-pressed="false">සිංහල</button>
+  </div>
+  <h4 data-i="demoWorkspace"></h4><nav><button type="button" data-demo-login data-i="demoLogin"></button><button type="button" data-nav="provider" data-i="providerPortal"></button><button type="button" data-nav="admin" data-i="adminPortal"></button></nav>
+  <nav style="margin-top:auto;padding-top:16px">
+    <button type="button" id="logout"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg><span id="logoutTxt"></span></button>
+  </nav>
+</aside>
+
+<!-- bottom sheet -->
+<div class="scrim2" id="scrim2" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden><div class="grab"></div><div class="in" id="sheetIn"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* shared FIX-ON data (inlined so this file works on its own) */
+/* =====================================================================
+   FIX-ON shared data (used by the customer website, provider app, admin app)
+   This is a DEMO store kept in the browser (localStorage).
+   In the real platform this file is replaced by the backend API + database.
+   ===================================================================== */
+
+/* ---------- Icons (24px line icons) ---------- */
+const ICON = {
+  steth:'<path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/>',
+  physio:'<circle cx="12" cy="5" r="2"/><path d="M8 21l2-7-3-3 5-2 3 4 3 1M14 14l1 7"/>',
+  nurse:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  trowel:'<path d="M3 21l7-7M10 14l8-8 3 3-8 8z"/>',
+  bucket:'<path d="M5 9h14l-2 11H7zM8 9a4 4 0 0 1 8 0"/>',
+  hammer:'<path d="M14 4l6 6-3 3-6-6zM11 7 3 15l3 3 8-8"/>',
+  tiles:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
+  slab:'<path d="M3 14l9-5 9 5-9 5zM3 14v3l9 5 9-5v-3"/>',
+  window:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',
+  roller:'<rect x="4" y="4" width="13" height="5" rx="1"/><path d="M17 6h3v6h-8v3"/><rect x="11" y="15" width="2" height="6"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  tap:'<path d="M3 7h9a4 4 0 0 1 4 4v2M3 4v6"/><rect x="14" y="13" width="6" height="4" rx="1"/><path d="M16 19v2M19 19v2"/>',
+  flame:'<path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 4"/>',
+  snow:'<path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/>',
+  lamp:'<path d="M3 5h18M12 5v4M7 15a5 5 0 0 1 10 0zM10 18h4"/>',
+  well:'<path d="M4 9l8-5 8 5M5 9h14M7 9v11h10V9M12 13v3"/>',
+  spark:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  house:'<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>',
+  sofa:'<path d="M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><rect x="3" y="10" width="18" height="6" rx="2"/><path d="M5 16v3M19 16v3"/>',
+  tree:'<path d="M12 22v-6M6 16h12l-6-13z"/>',
+  palm:'<path d="M12 22c0-6 1-10 3-13M15 9c-2-3-6-3-8-1M15 9c3-2 6-1 7 1M15 9c0-3-2-5-4-6M15 9c1-3 4-4 6-3"/>',
+  leaf:'<path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15M5 19l7-7"/>',
+  truck:'<rect x="2" y="7" width="12" height="9" rx="1"/><path d="M14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  tank:'<rect x="3" y="7" width="13" height="9" rx="4"/><path d="M16 11h3l2 3v2h-5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  wrench:'<path d="M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9a4 4 0 0 1-2-2z"/>',
+  helmet:'<path d="M3 18h18M5 18v-3a7 7 0 0 1 14 0v3M10 8V5h4v3"/>',
+  case:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M9 7V4h6v3M3 12h18"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  grid:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
+  home:'<path d="M3 11l9-7 9 7M5 10v10h14V10"/>',
+  list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  scale:'<path d="M12 4v16M5 20h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0zM5 8h14"/>',
+  coins:'<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7M9 15v2c0 1.7 2.7 3 6 3s6-1.3 6-3v-5c0-1.7-2.7-3-6-3"/>',
+  doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+  logout:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
+  star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  power:'<path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/>'
+};
+function svg(k, s){ s = s || 24; return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICON[k]||'')+'<\/svg>'; }
+
+/* ---------- Service groups and categories (development plan, section 2.3) ---------- */
+const GROUPS = [
+ {id:1, en:"Healthcare", ta:"சுகாதாரம்", price:{en:"Fixed slot fee or hourly",ta:"நிலையான கட்டணம் அல்லது மணிநேரம்"}},
+ {id:2, en:"Building and structure", ta:"கட்டுமானம்", price:{en:"Hourly, by scope or fixed per job",ta:"மணிநேரம், வேலை அளவு அல்லது நிலையான விலை"}},
+ {id:3, en:"Finishing and systems", ta:"முடிப்பு வேலைகள் & அமைப்புகள்", price:{en:"Hourly, by scope or fixed per job",ta:"மணிநேரம், வேலை அளவு அல்லது நிலையான விலை"}},
+ {id:4, en:"Home services", ta:"வீட்டுச் சேவைகள்", price:{en:"Hourly, by scope or fixed per job",ta:"மணிநேரம், வேலை அளவு அல்லது நிலையான விலை"}},
+ {id:5, en:"Outdoor and landscaping", ta:"வெளிப்புறம் & தோட்டம்", price:{en:"Hourly, by scope or fixed per job",ta:"மணிநேரம், வேலை அளவு அல்லது நிலையான விலை"}},
+ {id:6, en:"Materials, equipment and professionals", ta:"பொருட்கள், உபகரணங்கள் & நிபுணர்கள்", price:{en:"Quote-based",ta:"விலைமதிப்பீட்டின் அடிப்படையில்"}}
+];
+const CATS = [
+ {s:"doctor",g:1,i:"steth",en:"Doctor",ta:"மருத்துவர்",price:{en:"Fixed slot fee",ta:"நிலையான கட்டணம்"}},
+ {s:"physio",g:1,i:"physio",en:"Physiotherapist",ta:"உடற்பயிற்சி சிகிச்சையாளர்"},
+ {s:"nursing",g:1,i:"nurse",en:"Nursing staff",ta:"தாதியர்"},
+ {s:"mason",g:2,i:"trowel",en:"Mason",ta:"கொத்தனார்"},
+ {s:"mason-assistant",g:2,i:"bucket",en:"Mason assistant",ta:"கொத்தனார் உதவியாளர்"},
+ {s:"carpenter",g:2,i:"hammer",en:"Carpenter",ta:"தச்சர்"},
+ {s:"tile-layer",g:2,i:"tiles",en:"Tile layer",ta:"டைல் பதிப்பவர்"},
+ {s:"concrete-slab",g:2,i:"slab",en:"Concrete slab",ta:"கொங்கிரீட் தளம்"},
+ {s:"aluminium",g:2,i:"window",en:"Aluminium fabricator",ta:"அலுமினிய வேலை"},
+ {s:"electrician",g:3,i:"bolt",en:"Electrician",ta:"மின்தொழிலாளர்"},
+ {s:"plumber",g:3,i:"tap",en:"Plumber",ta:"குழாய் பழுதுபார்ப்பவர்"},
+ {s:"painter",g:3,i:"roller",en:"Painter",ta:"வர்ணம் பூசுபவர்"},
+ {s:"welder",g:3,i:"flame",en:"Welder",ta:"வெல்டர்"},
+ {s:"ac",g:3,i:"snow",en:"A/C technician",ta:"AC தொழில்நுட்பர்"},
+ {s:"ceiling",g:3,i:"lamp",en:"Ceiling specialist",ta:"சீலிங் வேலை"},
+ {s:"well-digger",g:3,i:"well",en:"Well digger",ta:"கிணறு வெட்டுபவர்"},
+ {s:"cleaner",g:4,i:"spark",en:"Cleaner",ta:"சுத்தம் செய்பவர்"},
+ {s:"house-worker",g:4,i:"house",en:"House worker",ta:"வீட்டுப் பணியாளர்"},
+ {s:"cushion",g:4,i:"sofa",en:"Cushion works",ta:"குஷன் வேலை"},
+ {s:"tree-cutter",g:5,i:"tree",en:"Tree cutter",ta:"மரம் வெட்டுபவர்"},
+ {s:"coconut",g:5,i:"palm",en:"Coconut picker",ta:"தேங்காய் பறிப்பவர்"},
+ {s:"landscaping",g:5,i:"leaf",en:"Landscaping",ta:"தோட்ட அமைப்பு"},
+ {s:"stones-sand",g:6,i:"truck",en:"Stones, sand and soil",ta:"கல், மணல், மண்"},
+ {s:"gully-bowser",g:6,i:"tank",en:"Gully bowser",ta:"கழிவுநீர் பவுசர்"},
+ {s:"equipment",g:6,i:"wrench",en:"Equipment repairing",ta:"உபகரணப் பழுது"},
+ {s:"contractors",g:6,i:"helmet",en:"Contractors",ta:"ஒப்பந்தக்காரர்கள்"},
+ {s:"professionals",g:6,i:"case",en:"Professionals",ta:"நிபுணர்கள்"}
+];
+const AREAS = ["Batticaloa Town","Kallady","Kattankudy","Eravur","Arayampathy","Valaichchenai","Chenkalady","Kaluwanchikudy"];
+
+/* ---------- Business rules (development plan, section 7) ---------- */
+const RULES = {
+  feeRate: c => (CATS.find(x=>x.s===c)||{}).g === 6 ? 0.08 : 0.10,
+  feeMin: 100, feeMax: 5000,
+  debtCap: 2500,
+  trialJobs: 3,
+  holdHours: 48,
+  distanceFee: km => km <= 7 ? 0 : km <= 15 ? 350 : 500
+};
+function platformFee(amount, cat){ return Math.min(RULES.feeMax, Math.max(RULES.feeMin, Math.round(amount * RULES.feeRate(cat)))); }
+function tierOf(p){
+  if(p.jobs >= 30 && p.rating >= 4.85) return "elite";
+  if(p.jobs >= 15 && p.rating >= 4.6) return "top";
+  if(p.jobs >= 5 && p.rating >= 4.2) return "ver";
+  return "new";
+}
+const TIER_NEXT = { new:{jobs:5,rating:4.2,to:"ver"}, ver:{jobs:15,rating:4.6,to:"top"}, top:{jobs:30,rating:4.85,to:"elite"}, elite:null };
+const STATUS_FLOW = ["pending","accepted","on_the_way","in_progress","completed"];
+
+/* ---------- Store ---------- */
+const FX = (function(){
+  const KEY = "fixon-db-v1";
+  const now = Date.now(), H = 36e5, D = 864e5;
+  const tomorrow9 = () => { const d = new Date(); d.setDate(d.getDate()+1); d.setHours(9,0,0,0); return d.getTime(); };
+  const hours = () => ({mon:[8,17],tue:[8,17],wed:[8,17],thu:[8,17],fri:[8,17],sat:[8,13],sun:null});
+  function seed(){
+    return {
+      v:1,
+      live:["electrician","plumber"],
+      providers:[
+        {id:"p1",name:"S. Tharshan",phone:"771111111",cat:"electrician",area:"Batticaloa Town",yrs:9,jobs:41,rating:4.8,status:"approved",online:true,
+         skills:["Wiring","Fan","DB board"],rates:[{n:"Install ceiling fan",u:"fixed",p:2500},{n:"New power point",u:"point",p:1500},{n:"Wiring check",u:"hour",p:1800}],
+         balance:6400,debt:1200,trial:{electrician:3},hours:hours(),off:[],ledger:[{at:now-2*D,type:"earning",amt:4000,note:"FX-1021 online"},{at:now-3*D,type:"fee_cash",amt:-300,note:"FX-1018 cash fee"}]},
+        {id:"p2",name:"M. Rizwan",phone:"772222222",cat:"electrician",area:"Kattankudy",yrs:6,jobs:12,rating:4.6,status:"approved",online:false,
+         skills:["Socket","Lights","Inverter"],rates:[{n:"New power point",u:"point",p:1200},{n:"Inverter setup",u:"fixed",p:3500}],
+         balance:2000,debt:0,trial:{electrician:3},hours:hours(),off:[],ledger:[]},
+        {id:"p5",name:"R. Kajan",phone:"775555555",cat:"electrician",area:"Eravur",yrs:2,jobs:3,rating:4.5,status:"approved",online:true,
+         skills:["Switch","Fan","Bell"],rates:[{n:"Switch repair",u:"point",p:1000}],
+         balance:0,debt:0,trial:{electrician:3},hours:hours(),off:[],ledger:[]},
+        {id:"p3",name:"K. Jeyakumar",phone:"773333333",cat:"plumber",area:"Kallady",yrs:12,jobs:58,rating:4.9,status:"approved",online:false,
+         skills:["Leak","Water motor","Tank"],rates:[{n:"Leak repair",u:"hour",p:2000},{n:"Water motor service",u:"fixed",p:3500}],
+         balance:1500,debt:2600,trial:{plumber:3},hours:hours(),off:[],ledger:[{at:now-4*D,type:"fee_cash",amt:-420,note:"FX-1012 cash fee"}]},
+        {id:"p4",name:"A. Nirojan",phone:"774444444",cat:"plumber",area:"Arayampathy",yrs:4,jobs:9,rating:4.5,status:"approved",online:true,
+         skills:["Tap","Pipe line","Toilet"],rates:[{n:"Tap replacement",u:"fixed",p:1800},{n:"Pipe line work",u:"hour",p:1800}],
+         balance:0,debt:0,trial:{plumber:3},hours:hours(),off:[],ledger:[]}
+      ],
+      applications:[
+        {id:"a1",name:"V. Sutharsan",phone:"776666666",cat:"mason",area:"Eravur",yrs:7,at:now-20*H,status:"pending",nicF:null,nicB:null,selfie:null,sample:true},
+        {id:"a2",name:"N. Priya",phone:"777777777",cat:"cleaner",area:"Kallady",yrs:3,at:now-5*H,status:"pending",nicF:null,nicB:null,selfie:null,sample:true}
+      ],
+      bookings:[
+        {id:"b1",no:"FX-1031",cust:{name:"Kumar",phone:"771234567"},cat:"electrician",provider:"p1",area:"Batticaloa Town",when:tomorrow9(),address:"12, Lady Manning Drive",problem:"Kitchen socket sparking, 2 points not working",status:"pending",created:now-40*60e3,history:[{s:"pending",at:now-40*60e3}]},
+        {id:"b3",no:"FX-1030",cust:{name:"Fathima",phone:"779990001"},cat:"plumber",provider:null,area:"Kallady",when:tomorrow9()+2*H,address:"45, New Kalmunai Road",problem:"Water motor not starting",status:"pending",created:now-2*H,history:[{s:"pending",at:now-2*H}]},
+        {id:"b2",no:"FX-1012",cust:{name:"Kumar",phone:"771234567"},cat:"plumber",provider:"p3",area:"Kallady",when:now-6*D,address:"12, Lady Manning Drive",problem:"Bathroom tap leaking",status:"completed",amount:4200,method:"cash",fee:420,created:now-7*D,rating:5,history:[{s:"pending",at:now-7*D},{s:"completed",at:now-6*D}]},
+        {id:"b4",no:"FX-1024",cust:{name:"Suresh",phone:"778880002"},cat:"plumber",provider:"p4",area:"Arayampathy",when:now-1*D,address:"8, Main Street",problem:"Pipe joint leaking under sink",status:"completed",amount:2600,method:"online",fee:0,created:now-2*D,history:[{s:"pending",at:now-2*D},{s:"completed",at:now-1*D}]}
+      ],
+      disputes:[
+        {id:"d1",booking:"b4",reason:"Leak came back the next day",by:"customer",at:now-6*H,status:"open",providerReply:"I will come back and fix it free of charge.",decision:null}
+      ],
+      posts:[
+        {id:"f1",type:"tip",icon:"bolt",g:3,cat:"electrician",likes:24,reports:0,status:"published",at:now-1*D,
+         en:{h:"Flooded floor? Switch off the main breaker first",p:"Before mopping water near sockets, turn off the main switch. Ask an electrician to check the board before switching on again."},
+         ta:{h:"தரையில் வெள்ளமா? முதலில் மெயின் சுவிட்சை அணையுங்கள்",p:"சொக்கெட் அருகே தண்ணீர் துடைக்கும் முன் மெயின் சுவிட்சை அணையுங்கள். மீண்டும் போடும் முன் மின்தொழிலாளரைப் பார்க்கச் சொல்லுங்கள்."}},
+        {id:"f2",type:"offer",icon:"tap",g:3,cat:"plumber",likes:11,reports:2,status:"published",at:now-2*D,
+         en:{h:"Free leak check with any plumbing job this month",p:"Book a plumber in Batticaloa town and ask for a free check of your tank and pipe joints."},
+         ta:{h:"இந்த மாதம் குழாய் வேலையுடன் இலவச கசிவு சோதனை",p:"மட்டக்களப்பில் குழாய் பழுதுபார்ப்பவரை பதிவு செய்து, தொட்டி மற்றும் குழாய் இணைப்புகளை இலவசமாகச் சோதிக்கக் கேளுங்கள்."}},
+        {id:"f3",type:"news",icon:"bell",g:1,cat:null,likes:37,reports:0,status:"published",at:now-3*D,
+         en:{h:"Sample community announcement",p:"Example community announcement for preview only; no actual service interruption is being reported."},
+         ta:{h:"மாதிரி ஊர் அறிவிப்பு",p:"இது ஒரு மாதிரி அறிவிப்பு மட்டுமே. உண்மையான மின்தடை அறிவிப்பு அல்ல."}},
+        {id:"f4",type:"tip",icon:"palm",g:5,cat:"coconut",likes:15,reports:0,status:"published",at:now-4*D,
+         en:{h:"Cut dry coconut fronds before the monsoon",p:"Loose fronds and nuts fall in strong wind. A coconut picker can clear a tree in about 20 minutes."},
+         ta:{h:"மழைக்காலத்துக்கு முன் காய்ந்த தென்னை ஓலைகளை வெட்டுங்கள்",p:"பலத்த காற்றில் தளர்ந்த ஓலைகளும் காய்களும் விழும். தேங்காய் பறிப்பவர் ஒரு மரத்தை சுமார் 20 நிமிடத்தில் சுத்தம் செய்யலாம்."}}
+      ],
+      payouts:[],
+      audit:[{at:now-3*D,who:"admin@fixon.lk",action:"Approved provider",target:"R. Kajan"}],
+      seq:1031
+    };
+  }
+  let cache = null;
+  function load(){
+    if(cache) return cache;
+    try{ cache = JSON.parse(localStorage.getItem(KEY)); }catch(e){ cache = null; }
+    if(!cache || cache.v !== 1){ cache = seed(); save(); }
+    return cache;
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(cache)); }catch(e){ console.warn("FIX-ON: could not save (storage full or blocked)"); } }
+  function reset(){ cache = seed(); save(); }
+  function update(fn){ const db = load(); fn(db); save(); return db; }
+  function onChange(fn){ window.addEventListener("storage", e => { if(e.key === KEY){ cache = null; fn(load()); } }); }
+  const uid = p => p + Math.random().toString(36).slice(2,8);
+  return { load, save, reset, update, onChange, uid };
+})();
+
+/* ---------- Small helpers shared by all apps ---------- */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lkr = n => "LKR " + Math.round(n).toLocaleString("en-LK");
+const catOf = s => CATS.find(c => c.s === s);
+const fmtPhone = d => d ? "+94 " + d.slice(0,2) + " " + d.slice(2,5) + " " + d.slice(5) : "";
+const ago = t => { const m = Math.round((Date.now()-t)/6e4); return m < 60 ? m + " min" : m < 1440 ? Math.round(m/60) + " h" : Math.round(m/1440) + " d"; };
+function shrinkImage(file, max){
+  max = max || 480;
+  return new Promise((ok, bad) => {
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = Math.round(im.width*k); c.height = Math.round(im.height*k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", 0.6));
+    }; im.onerror = bad; im.src = r.result; };
+    r.onerror = bad; r.readAsDataURL(file);
+  });
+}
+
+</script>
+<script>
+/* ===== Change these before going live ===== */
+const TEAM_WHATSAPP = ""; // team WhatsApp number, no "+" or spaces
+const DEMO_OTP = "123456";           // replace with a real SMS service (Notify.lk) when the backend is ready
+
+/* ===== Data comes from fixon-data.js (shared with the provider app and admin app) ===== */
+function syncLive(){ CATS.forEach(c => c.live = true); }
+syncLive();
+
+/* ===== Providers for every service (sample data; replace with real providers from the provider app) ===== */
+(function(){
+  const D={
+   doctor:["General check-up,Fever care,Health advice","Consultation|fixed|1500;Home visit|fixed|3500;Follow-up visit|fixed|1000"],
+   physio:["Back pain,Sports injury,Post-surgery rehab","Assessment|fixed|2000;Therapy session|hour|2500;Home visit session|fixed|3500"],
+   nursing:["Wound dressing,Injections,Elderly care","Wound dressing|fixed|1500;Injection at home|fixed|1000;Day nursing|day|6000"],
+   mason:["Brickwork,Plastering,Boundary walls","Brickwork|day|7000;Plastering|day|6500;Boundary wall|fixed|85000"],
+   "mason-assistant":["Mixing,Carrying,Site help","Day helper|day|3500;Half-day helper|fixed|2000;Site cleaning|hour|600"],
+   carpenter:["Doors,Cupboards,Roof wood","Door fitting|fixed|4500;Cupboard build|fixed|45000;Furniture repair|hour|1500"],
+   "tile-layer":["Floor tiles,Wall tiles,Bathroom","Floor tiling, one room|fixed|18000;Bathroom tiling|fixed|35000;Tile repair|hour|1800"],
+   "concrete-slab":["Slab casting,Beams,Pillars","Small room slab|fixed|120000;Beam and pillar|fixed|60000;Site visit and quote|fixed|1500"],
+   aluminium:["Windows,Doors,Partitions","Window fitting|fixed|18000;Sliding door|fixed|45000;Repair work|hour|2000"],
+   painter:["Interior,Exterior,Wall putty","Room painting|fixed|25000;Exterior wall painting|fixed|60000;Touch-up work|hour|1500"],
+   welder:["Gates,Grills,Roof frames","Gate fabrication|fixed|55000;Window grill|fixed|12000;Welding repair|hour|2000"],
+   ac:["Installation,Gas refill,Servicing","AC installation|fixed|8000;Gas refill|fixed|6500;AC service|fixed|4500"],
+   ceiling:["Gypsum ceiling,PVC ceiling,Cove lighting","Gypsum ceiling, one room|fixed|65000;PVC ceiling, one room|fixed|35000;Ceiling repair|hour|1800"],
+   "well-digger":["Well digging,Well cleaning,Ring wells","New well digging|fixed|120000;Well cleaning|fixed|15000;Ring well fitting|fixed|45000"],
+   cleaner:["Deep cleaning,Move-in clean,Offices","Home deep clean|fixed|9000;After-construction clean|fixed|18000;Office clean|fixed|6000"],
+   "house-worker":["Cooking,Child care,Daily chores","Daily chores|day|3000;Cooking|day|3500;Elder care|day|4000"],
+   cushion:["Sofa cushions,Re-covering,Mattress","Sofa re-cover|fixed|28000;Cushion refill|fixed|3500;Mattress repair|fixed|6000"],
+   "tree-cutter":["Tree felling,Trimming,Stump removal","Tree felling|fixed|8000;Branch trimming|fixed|4000;Stump removal|fixed|6000"],
+   coconut:["Coconut picking,Frond cutting,Palm care","Picking, per tree|fixed|400;Frond cutting, per tree|fixed|500;Full compound, 10 trees|fixed|3500"],
+   landscaping:["Garden design,Lawn,Planting","Garden design|fixed|35000;Lawn laying|fixed|20000;Monthly upkeep|fixed|8000"],
+   "stones-sand":["Sand,Gravel,Soil","Sand, 1 tipper|fixed|28000;Gravel, 1 tipper|fixed|32000;Soil fill, 1 tipper|fixed|18000"],
+   "gully-bowser":["Septic emptying,Drain cleaning,Water delivery","Septic tank emptying|fixed|9000;Drain cleaning|fixed|6000;Water delivery|fixed|5000"],
+   equipment:["Water pumps,Generators,Power tools","Pump repair|fixed|4500;Generator service|fixed|6000;Power tool repair|fixed|2500"],
+   contractors:["House building,Renovation,Roofing","Site visit and quote|fixed|3000;Small renovation|fixed|250000;Roof replacement|fixed|450000"],
+   professionals:["Land survey,House plans,Engineering","Land survey|fixed|25000;House plan drawing|fixed|45000;Engineer site inspection|fixed|8000"]
+  };
+  const NAMES=["Dr. S. Kirushanth","Dr. A. Fathima","K. Vithushan","R. Anojan","S. Mageswary","N. Sathya","P. Sivakumar","M. Ibrahim","T. Rajan","S. Mohan",
+   "V. Selvam","K. Dilip","J. Antony","M. Faizal","R. Ganesh","A. Latheef","S. Vijayan","P. Kumaran","M. Nazeer","T. Sujan",
+   "K. Thevan","A. Rishard","S. Pradeep","R. Mathan","N. Kavin","M. Hisham","S. Thanushan","P. Rajini","A. Ashraf","K. Luxman",
+   "S. Yogan","M. Riyas","T. Suthan","V. Ranjan","R. Nithi","S. Farook","K. Mahesh","M. Sajith","P. Jeevan","A. Imran",
+   "S. Thileepan","R. Kanthan","M. Zahir","T. Gobi","K. Arul","S. Nilam","A. Hameed","P. Sanjeev","R. Kirupa","M. Jawfer"];
+  const hrs=()=>({mon:[8,17],tue:[8,17],wed:[8,17],thu:[8,17],fri:[8,17],sat:[8,13],sun:null});
+  const mons=["Nov 2026","Oct 2026","Sep 2026"], add=[];
+  Object.keys(D).forEach((s,i)=>{
+    const sk=D[s][0].split(","), base=D[s][1].split(";").map(x=>{const a=x.split("|");return{n:a[0],u:a[1],p:+a[2]};});
+    [0,1].forEach(k=>{
+      const rates=base.map(r=>({n:r.n,u:r.u,p:Math.round(r.p*(k?0.9:1)/50)*50}));
+      const projects=rates.map((r,j)=>{ const q=rates[(j+k)%3]; return {en:q.n,area:AREAS[(i+j+k)%8],when:mons[j],cost:q.p*(q.u==="hour"?3:1)}; });
+      add.push({id:"g"+i+"_"+k,name:NAMES[i*2+k],phone:"78"+(1000000+i*10+k),cat:s,area:AREAS[(i*2+k)%8],
+        yrs:k?2+i%5:6+i%7,jobs:k?8+(i*7)%12:22+(i*11)%30,rating:k?4.4+((i*3)%5)/10:4.6+((i*2)%4)/10,
+        status:"approved",online:k===0,skills:sk,rates,balance:0,debt:0,trial:{[s]:3},hours:hrs(),off:[],ledger:[],projects});
+    });
+  });
+  FX.update(db=>{ add.forEach(p=>{ if(!db.providers.some(x=>x.id===p.id)) db.providers.push(p); }); db.live=CATS.map(c=>c.s); });
+})();
+
+/* ===== More scope items per provider ===== */
+(function(){
+  const X={doctor:"Blood test advice|fixed|1200;Child health check|fixed|1800;Medical certificate|fixed|1000",
+   physio:"Neck pain therapy|hour|2500;Elderly mobility session|fixed|3000;Massage therapy|hour|3000",
+   nursing:"IV drip at home|fixed|3500;Blood pressure check|fixed|500;Night nursing|day|7500",
+   mason:"Plaster repair|hour|1500;Floor screeding|fixed|22000;Septic tank build|fixed|140000",
+   "mason-assistant":"Cement mixing|day|3800;Material carrying|hour|700;Demolition help|day|4000",
+   carpenter:"Roof truss wood|fixed|90000;Window frame|fixed|14000;Bed build|fixed|38000",
+   "tile-layer":"Kitchen splashback|fixed|15000;Tile removal|fixed|8000;Grouting|hour|1200",
+   "concrete-slab":"Concrete floor|fixed|95000;Staircase casting|fixed|75000;Water tank base|fixed|30000",
+   aluminium:"Shop front|fixed|120000;Fixed glass panel|fixed|15000;Mosquito net door|fixed|22000",
+   painter:"Ceiling painting|fixed|18000;Waterproof coating|fixed|35000;Gate painting|fixed|6000",
+   welder:"Roof frame|fixed|150000;Stair railing|fixed|40000;Grill door|fixed|28000",
+   ac:"AC relocation|fixed|9000;AC deep clean|fixed|6500;Fault checking|fixed|2500",
+   ceiling:"Cove lighting|fixed|25000;Ceiling leak repair|fixed|8000;Partition board|fixed|45000",
+   "well-digger":"Well deepening|fixed|50000;Water testing|fixed|3500;Pump pit work|fixed|18000",
+   cleaner:"Sofa cleaning|fixed|5000;Kitchen deep clean|fixed|7000;Window cleaning|hour|1200",
+   "house-worker":"Laundry|day|2800;Baby care|day|4200;Weekly cleaning|fixed|3500",
+   cushion:"Chair seat repair|fixed|2500;Curtain stitching|fixed|8000;Bed headboard|fixed|18000",
+   "tree-cutter":"Big tree felling|fixed|25000;Hedge cutting|fixed|3500;Wood removal|fixed|5000",
+   coconut:"Coconut collecting|fixed|1500;Areca picking|fixed|600;Tree health check|fixed|800",
+   landscaping:"Tree planting|fixed|6000;Garden path|fixed|28000;Pond building|fixed|45000",
+   "stones-sand":"Cabook, 1 tipper|fixed|26000;Metal chips, 1 tipper|fixed|34000;Cement delivery|fixed|3000",
+   "gully-bowser":"Large tank emptying|fixed|14000;Pipe jetting|fixed|11000;Event water supply|fixed|9000",
+   equipment:"Washing machine repair|fixed|3500;Water heater repair|fixed|2800;Lawn mower service|fixed|3000",
+   contractors:"Bathroom renovation|fixed|180000;Kitchen build|fixed|320000;Boundary wall|fixed|400000",
+   professionals:"Valuation report|fixed|30000;Estimate (BOQ)|fixed|35000;Building approval help|fixed|60000",
+   electrician:"Water heater wiring|fixed|3500;Generator changeover|fixed|9000;Earth fault repair|hour|1900",
+   plumber:"Toilet fitting|fixed|6500;Bathroom plumbing|fixed|28000;Blocked drain|fixed|3500"};
+  FX.update(db=>{ db.providers.forEach(p=>{ const x=X[p.cat]; if(!x||(p.rates||[]).length>=6) return;
+    const f=/_1$|^p[245]$/.test(p.id)?0.9:1, have=new Set(p.rates.map(r=>r.n));
+    x.split(";").forEach(r=>{ const a=r.split("|"); if(!have.has(a[0])) p.rates.push({n:a[0],u:a[1],p:Math.round(+a[2]*f/50)*50}); }); }); });
+})();
+function providersFor(s){
+  return FX.load().providers.filter(p => p.status === "approved" && p.cat === s).map(p => {
+    const r = (p.rates || []).slice().sort((a,b) => a.p - b.p)[0];
+    return Object.assign({}, p, {tier: tierOf(p), from: r ? r.p : 0, unit: r ? r.u : "fixed"});
+  });
+}
+const posts = () => FX.load().posts.filter(p => p.status === "published").sort((a,b) => b.at - a.at);
+
+const T = {
+en:{myB:"My bookings",noB:"No bookings yet.",finding:"Finding a worker near you",waitReply:"Waiting for reply",openNote:"Sent to nearby online workers. First to accept gets the job.",
+ bs_pending:"Waiting",bs_accepted:"Accepted",bs_on_the_way:"On the way",bs_in_progress:"Working",bs_completed:"Completed",bs_cancelled:"Cancelled",
+ rateIt:"Rate this job",thanks:"Thanks for rating",yourRating:"Your rating",cashW:"Cash",problemBtn:"Report a problem",dispH:"Report a problem",
+ dispP:"Tell us what went wrong. The worker replies within 24 hours and our team decides within 48 hours.",dispSend:"Send",dispOpen:"Problem reported. Our team is reviewing it.",dispDone:"Resolved: {d}",
+ cancelB:"Cancel booking",cancelled:"Booking cancelled",trackBtn:"Track my booking",waAlso:"Also send it to the FIX-ON team on WhatsApp",
+ nearby:"Nearby workers",liveNote:"Updates appear here as the worker accepts and travels.",reported:"Reported. Our team will review it.",
+ tier_elite:"Elite",per_fixed:"/ job",per_day:"/ day",newRating:"New",askPrice:"Price on request",provApp:"FIX-ON Pro (provider app)",openPro:"Open the provider app",
+ tagline:"Batticaloa",back:"Back",soon:"Soon",live:"Available",
+ m1:"Book a service",m1s:"Pick a worker",m2:"Quick Match",m2s:"Nearest worker",m3:"Local Feed",m3s:"Tips, offers, news",
+ findH:"Find a worker",lService:"Service",lArea:"Area",lDate:"Date",findBtn:"Search",
+ allH:"All services",allSub:"{live} services available in Batticaloa",fAll:"All",fLive:"Available now",fSoon:"Coming soon",
+ feedH:"Local Feed",feedSub:"Tips, offers and local news. Free for everyone.",seeAll:"See all",tTip:"Tip",tOffer:"Offer",tNews:"News",sample:"Sample post",
+ findSvc:"Find {cat}",report:"Report",
+ howH:"How it works",s1:"Choose a service",s1d:"Pick a trade, then a verified worker near you.",s2:"Agree the price",s2d:"Chat, confirm the scope and price before work starts.",s3:"Pay after the job",s3d:"Pay cash or online only when you are happy. Then rate the worker.",
+ provBandH:"Are you a skilled worker?",provBandP:"Join FIX-ON and get jobs near you. Free to start.",provBandBtn:"Become a provider",
+ nHome:"Home",nAll:"All services",nProv:"Become a provider",nHelp:"Help on WhatsApp",nLang:"Language",nTerms:"Terms",nPrivacy:"Privacy",nRules:"Feed rules",footHours:"Help: 8 am – 6 pm, every day",
+ instH:"Add FIX-ON to your phone",instP:"Works like an app. No download.",instBtn:"How?",
+ instSheetH:"Add to home screen",instSheet:"<ol style='margin:0;padding-left:20px;display:grid;gap:8px'><li>Open this page in Chrome.</li><li>Tap the ⋮ menu at the top right.</li><li>Tap <b>Add to Home screen</b>, then <b>Add</b>.</li></ol>",
+ slides:[{k:"Batticaloa pilot",h:"Electricians and plumbers at your door",p:"Verified workers. Pay only after the job is done.",b:"Book now",act:"book",art:"bolt"},
+         {k:"27 services",h:"Every trade, one place",p:"From doctors to coconut pickers. More arrive every month.",b:"See all services",act:"services",art:"grid"},
+         {k:"For skilled workers",h:"Get jobs near you",p:"Free to start. Join and get jobs near you.",b:"Become a provider",act:"join",art:"helmet"}],
+ catLive:"{cat} in {area}",sortRec:"Recommended",sortRating:"Top rated",sortPrice:"Lowest price",
+ tier_top:"Top Rated",tier_ver:"Verified",tier_new:"New",rating:"Rating",jobs:"Jobs",yrs:"Years",from:"From",per_point:"/ point",per_hour:"/ hour",bookThis:"Book",
+ sampleNote:"Sample workers. Replace with real, verified workers before launch.",
+ soonH:"Coming soon in {area}",soonP:"We are adding verified {cat} now. Tap below and we will message you on WhatsApp when they are ready.",notify:"Notify me on WhatsApp",
+ liveNow:"Available now",
+ infoGroup:"Group",infoPrice:"Pricing",infoStatus:"Status",infoFee:"Fee for you",feeStd:"10% (min LKR 100)",feeMat:"8%",feeDoc:"LKR 150–250 per slot",
+ statusLive:"Available in Batticaloa",statusSoon:"Coming soon",
+ qmH:"Quick Match is coming",qmP:"Send one request and the nearest online worker accepts it. Up to 7 km is free; 7–15 km LKR 350; 15–25 km LKR 500. For now, use Book a service.",
+ joinH:"Become a FIX-ON provider",joinP:"Sign up with your phone, NIC photo and a live selfie. Our team reviews it within 24 hours.",joinBtn:"Message the team",
+ legalH:"Being prepared",legalP:"Terms, Privacy Policy and Feed rules will be published in Tamil, Sinhala and English before launch.",
+ close:"Close",bookH:"Book a job",anyone:"Anyone available",changeW:"Change",chooseSvc:"Service: {cat}",
+ lName:"Your name",lPhone:"Phone number",lWhen:"Preferred time",lAddress:"Address",lProblem:"What is the problem?",
+ payNote:"Pay after the job, in cash. Parts and materials are extra and agreed before work starts.",submit:"Continue",
+ okH:"Request sent",okH2:"Request {no} sent",okSub:"{who} got your request. You will see the reply in My bookings.",okNote:"Contact details are shared only after the worker accepts.",
+ waBtn:"Send on WhatsApp",copyBtn:"Copy message",copied:"Copied",
+ eName:"Enter your name",ePhone:"10-digit number starting with 07",eWhen:"Pick a time",eAddress:"Enter your address",eProblem:"Describe the problem briefly",
+ mHead:"FIX-ON new request",mName:"Name",mPhone:"Phone",mService:"Service",mProv:"Worker",mArea:"Area",mWhen:"Time",mAddr:"Address",mProb:"Problem",
+ notifyMsg:"FIX-ON: please tell me when {cat} is available in {area}.",joinMsg:"FIX-ON: I want to join as a service provider.",helpMsg:"FIX-ON: I need help.",
+ step1:"Step 1 of 3",step2:"Step 2 of 3",step3:"Step 3 of 3",pH:"Your phone number",pSub:"We send a 6-digit code by SMS.",pBtn:"Send code",
+ pTerms:"By continuing you agree to the Terms and Privacy Policy.",guest:"Look around without signing in",ePhoneOnb:"Enter a 9-digit number starting with 7 (e.g. 77 123 4567)",
+ oH:"Enter the code",oSub:"We sent it to",oBtn:"Verify",oResendIn:"Resend code in",oResend:"Resend code",oDemo:"Demo: SMS is not connected yet. Use 123456.",eOtp:"That code is wrong. Try again.",
+ fH:"About you",fSub:"We fill these in for you when you book.",fAgree:"I agree to the Terms and Privacy Policy",fBtn:"Get started",eAgree:"Please agree to continue",
+ logout:"Log out",signin:"Sign in",guestName:"Guest",guestSub:"Sign in to book faster"},
+ta:{myB:"என் பதிவுகள்",noB:"இன்னும் பதிவுகள் இல்லை.",finding:"அருகிலுள்ள தொழிலாளரைத் தேடுகிறோம்",waitReply:"பதிலுக்காக காத்திருக்கிறது",openNote:"அருகிலுள்ள Online தொழிலாளர்களுக்கு அனுப்பப்பட்டது. முதலில் ஏற்பவருக்கு வேலை.",
+ bs_pending:"காத்திருக்கிறது",bs_accepted:"ஏற்கப்பட்டது",bs_on_the_way:"வழியில்",bs_in_progress:"வேலை நடக்கிறது",bs_completed:"முடிந்தது",bs_cancelled:"ரத்து",
+ rateIt:"இந்த வேலையை மதிப்பிடுங்கள்",thanks:"மதிப்பீட்டுக்கு நன்றி",yourRating:"உங்கள் மதிப்பீடு",cashW:"பணம்",problemBtn:"பிரச்சனையைத் தெரிவி",dispH:"பிரச்சனையைத் தெரிவி",
+ dispP:"என்ன தவறு நடந்தது என்று சொல்லுங்கள். தொழிலாளர் 24 மணி நேரத்தில் பதிலளிப்பார்; 48 மணி நேரத்தில் எங்கள் குழு முடிவு செய்யும்.",dispSend:"அனுப்பு",dispOpen:"புகார் பரிசீலனையில் உள்ளது.",dispDone:"தீர்வு: {d}",
+ cancelB:"பதிவை ரத்து செய்",cancelled:"பதிவு ரத்து செய்யப்பட்டது",trackBtn:"என் பதிவைப் பார்",waAlso:"FIX-ON குழுவுக்கு WhatsApp-லும் அனுப்பு",
+ nearby:"அருகிலுள்ள தொழிலாளர்கள்",liveNote:"தொழிலாளர் ஏற்று வரும்போது நிலை இங்கே மாறும்.",reported:"புகார் பதிவானது. எங்கள் குழு பார்க்கும்.",
+ tier_elite:"உயர்நிலை",per_fixed:"/ வேலை",per_day:"/ நாள்",newRating:"புதியவர்",askPrice:"விலை கேட்டு அறியவும்",provApp:"FIX-ON Pro (வழங்குநர் app)",openPro:"வழங்குநர் app-ஐத் திற",
+ tagline:"மட்டக்களப்பு",back:"பின்செல்",soon:"விரைவில்",live:"கிடைக்கும்",
+ m1:"சேவை பதிவு",m1s:"தொழிலாளரைத் தேர்வு",m2:"விரைவு பொருத்தம்",m2s:"அருகிலுள்ளவர்",m3:"உள்ளூர் செய்திகள்",m3s:"குறிப்புகள், சலுகைகள்",
+ findH:"தொழிலாளரைத் தேடுங்கள்",lService:"சேவை",lArea:"பகுதி",lDate:"திகதி",findBtn:"தேடு",
+ allH:"அனைத்து சேவைகளும்",allSub:"மட்டக்களப்பில் {live} சேவைகள் கிடைக்கும்",fAll:"அனைத்தும்",fLive:"இப்போது கிடைக்கும்",fSoon:"விரைவில்",
+ feedH:"உள்ளூர் செய்திகள்",feedSub:"குறிப்புகள், சலுகைகள், உள்ளூர் செய்திகள். அனைவருக்கும் இலவசம்.",seeAll:"அனைத்தையும் பார்",tTip:"குறிப்பு",tOffer:"சலுகை",tNews:"செய்தி",sample:"மாதிரி பதிவு",
+ findSvc:"{cat} தேடு",report:"புகார்",
+ howH:"எப்படி வேலை செய்கிறது",s1:"சேவையைத் தேர்ந்தெடுங்கள்",s1d:"தொழிலைத் தேர்ந்து, அருகிலுள்ள சரிபார்க்கப்பட்ட தொழிலாளரைத் தேர்வு செய்யுங்கள்.",s2:"விலையை உறுதி செய்யுங்கள்",s2d:"வேலை தொடங்கும் முன் பேசி, வேலை அளவையும் விலையையும் உறுதி செய்யுங்கள்.",s3:"வேலை முடிந்ததும் பணம்",s3d:"திருப்தியான பிறகே பணமாகவோ ஆன்லைனிலோ செலுத்துங்கள். பின் மதிப்பிடுங்கள்.",
+ provBandH:"நீங்கள் திறமையான தொழிலாளியா?",provBandP:"FIX-ON-ல் இணைந்து உங்கள் அருகில் வேலைகளைப் பெறுங்கள். தொடங்க இலவசம்.",provBandBtn:"சேவை வழங்குநராகுங்கள்",
+ nHome:"முகப்பு",nAll:"அனைத்து சேவைகள்",nProv:"சேவை வழங்குநராகுங்கள்",nHelp:"WhatsApp-ல் உதவி",nLang:"மொழி",nTerms:"விதிமுறைகள்",nPrivacy:"தனியுரிமை",nRules:"பதிவு விதிகள்",footHours:"உதவி: தினமும் காலை 8 – மாலை 6",
+ instH:"FIX-ON-ஐ தொலைபேசியில் சேருங்கள்",instP:"App போல வேலை செய்யும். பதிவிறக்கம் தேவையில்லை.",instBtn:"எப்படி?",
+ instSheetH:"முகப்புத் திரையில் சேர்",instSheet:"<ol style='margin:0;padding-left:20px;display:grid;gap:8px'><li>இந்தப் பக்கத்தை Chrome-ல் திறங்கள்.</li><li>மேலே வலதுபுறம் ⋮ மெனுவைத் தட்டுங்கள்.</li><li><b>Add to Home screen</b>, பின் <b>Add</b> தட்டுங்கள்.</li></ol>",
+ slides:[{k:"மட்டக்களப்பு சோதனை",h:"மின்தொழிலாளர், குழாய் பழுதுபார்ப்பவர் உங்கள் வீட்டுக்கே",p:"சரிபார்க்கப்பட்ட தொழிலாளர்கள். வேலை முடிந்த பிறகே பணம்.",b:"இப்போது பதிவு",act:"book",art:"bolt"},
+         {k:"27 சேவைகள்",h:"ஒவ்வொரு தொழிலும் ஒரே இடத்தில்",p:"மருத்துவர் முதல் தேங்காய் பறிப்பவர் வரை. ஒவ்வொரு மாதமும் மேலும் வரும்.",b:"அனைத்து சேவைகள்",act:"services",art:"grid"},
+         {k:"தொழிலாளர்களுக்கு",h:"அருகில் வேலைகளைப் பெறுங்கள்",p:"தொடங்க இலவசம். இணைந்து அருகில் வேலைகளைப் பெறுங்கள்.",b:"சேவை வழங்குநராகுங்கள்",act:"join",art:"helmet"}],
+ catLive:"{area}-ல் {cat}",sortRec:"பரிந்துரை",sortRating:"அதிக மதிப்பீடு",sortPrice:"குறைந்த விலை",
+ tier_top:"சிறந்தவர்",tier_ver:"சரிபார்க்கப்பட்டவர்",tier_new:"புதியவர்",rating:"மதிப்பீடு",jobs:"வேலைகள்",yrs:"ஆண்டுகள்",from:"ஆரம்பம்",per_point:"/ புள்ளி",per_hour:"/ மணி",bookThis:"பதிவு",
+ sampleNote:"மாதிரி தொழிலாளர்கள். வெளியீட்டுக்கு முன் உண்மையான, சரிபார்க்கப்பட்டவர்களுடன் மாற்றவும்.",
+ soonH:"{area}-ல் விரைவில்",soonP:"சரிபார்க்கப்பட்ட {cat} இப்போது சேர்க்கப்படுகிறார்கள். கீழே தட்டினால், தயாரானதும் WhatsApp-ல் அறிவிப்போம்.",notify:"WhatsApp-ல் அறிவிக்கவும்",
+ liveNow:"இப்போது கிடைக்கும்",
+ infoGroup:"பிரிவு",infoPrice:"விலை முறை",infoStatus:"நிலை",infoFee:"உங்களுக்கான கட்டணம்",feeStd:"10% (குறைந்தது LKR 100)",feeMat:"8%",feeDoc:"ஒரு நேரத்துக்கு LKR 150–250",
+ statusLive:"மட்டக்களப்பில் கிடைக்கும்",statusSoon:"விரைவில்",
+ qmH:"விரைவு பொருத்தம் வருகிறது",qmP:"ஒரு கோரிக்கை அனுப்பினால், அருகிலுள்ள தொழிலாளர் ஏற்பார். 7 கி.மீ வரை இலவசம்; 7–15 கி.மீ LKR 350; 15–25 கி.மீ LKR 500. இப்போதைக்கு சேவை பதிவைப் பயன்படுத்துங்கள்.",
+ joinH:"FIX-ON சேவை வழங்குநராகுங்கள்",joinP:"தொலைபேசி, அடையாள அட்டை புகைப்படம், நேரடி selfie மூலம் பதிவு செய்யுங்கள். 24 மணி நேரத்தில் சரிபார்ப்போம்.",joinBtn:"குழுவுக்கு செய்தி அனுப்பு",
+ legalH:"தயாரிக்கப்படுகிறது",legalP:"விதிமுறைகள், தனியுரிமைக் கொள்கை, பதிவு விதிகள் வெளியீட்டுக்கு முன் தமிழ், சிங்களம், ஆங்கிலத்தில் வெளியிடப்படும்.",
+ close:"மூடு",bookH:"வேலைக்கு பதிவு",anyone:"யாராயினும் பரவாயில்லை",changeW:"மாற்று",chooseSvc:"சேவை: {cat}",
+ lName:"உங்கள் பெயர்",lPhone:"தொலைபேசி எண்",lWhen:"விருப்பமான நேரம்",lAddress:"முகவரி",lProblem:"என்ன பிரச்சனை?",
+ payNote:"வேலை முடிந்த பிறகு பணமாகச் செலுத்துங்கள். உதிரிப் பொருட்கள் தனி, முன்பே சொல்லப்படும்.",submit:"தொடரவும்",
+ okH:"கோரிக்கை அனுப்பப்பட்டது",okH2:"கோரிக்கை {no} அனுப்பப்பட்டது",okSub:"{who}-க்கு உங்கள் கோரிக்கை சென்றது. பதிலை என் பதிவுகளில் பார்க்கலாம்.",okNote:"தொழிலாளர் ஏற்ற பிறகே தொடர்பு விவரங்கள் பகிரப்படும்.",
+ waBtn:"WhatsApp-ல் அனுப்பு",copyBtn:"செய்தியை நகலெடு",copied:"நகலெடுக்கப்பட்டது",
+ eName:"பெயரை உள்ளிடுங்கள்",ePhone:"07 இல் தொடங்கும் 10 இலக்க எண்",eWhen:"நேரத்தைத் தேர்வு செய்யுங்கள்",eAddress:"முகவரியை உள்ளிடுங்கள்",eProblem:"பிரச்சனையைச் சுருக்கமாக எழுதுங்கள்",
+ mHead:"FIX-ON புதிய கோரிக்கை",mName:"பெயர்",mPhone:"தொலைபேசி",mService:"சேவை",mProv:"தொழிலாளர்",mArea:"பகுதி",mWhen:"நேரம்",mAddr:"முகவரி",mProb:"பிரச்சனை",
+ notifyMsg:"FIX-ON: {area}-ல் {cat} கிடைக்கும்போது எனக்குத் தெரிவியுங்கள்.",joinMsg:"FIX-ON: நான் சேவை வழங்குநராகச் சேர விரும்புகிறேன்.",helpMsg:"FIX-ON: எனக்கு உதவி தேவை.",
+ step1:"படி 1 / 3",step2:"படி 2 / 3",step3:"படி 3 / 3",pH:"உங்கள் தொலைபேசி எண்",pSub:"SMS மூலம் 6 இலக்கக் குறியீடு அனுப்புவோம்.",pBtn:"குறியீட்டை அனுப்பு",
+ pTerms:"தொடர்வதன் மூலம் விதிமுறைகள் மற்றும் தனியுரிமைக் கொள்கையை ஏற்கிறீர்கள்.",guest:"இப்போதைக்கு பதிவின்றி பார்க்கவும்",ePhoneOnb:"7 இல் தொடங்கும் 9 இலக்க எண்ணை உள்ளிடுங்கள் (எ.கா. 77 123 4567)",
+ oH:"குறியீட்டை உள்ளிடுங்கள்",oSub:"குறியீடு அனுப்பப்பட்டது:",oBtn:"சரிபார்",oResendIn:"மீண்டும் அனுப்ப",oResend:"குறியீட்டை மீண்டும் அனுப்பு",oDemo:"மாதிரி: SMS இன்னும் இணைக்கப்படவில்லை. 123456 ஐப் பயன்படுத்துங்கள்.",eOtp:"குறியீடு தவறு. மீண்டும் முயற்சிக்கவும்.",
+ fH:"உங்களைப் பற்றி",fSub:"பதிவு செய்யும்போது இவை தானாக நிரப்பப்படும்.",fAgree:"விதிமுறைகள் மற்றும் தனியுரிமைக் கொள்கையை ஏற்கிறேன்",fBtn:"தொடங்குவோம்",eAgree:"தொடர ஏற்றுக்கொள்ள வேண்டும்",
+ logout:"வெளியேறு",signin:"உள்நுழை",guestName:"விருந்தினர்",guestSub:"விரைவாக பதிவு செய்ய உள்நுழையுங்கள்"}
+};
+
+
+/* ===== Sinhala (any key not listed here shows in English) ===== */
+T.si={myB:"මගේ වෙන්කිරීම්",noB:"තවම වෙන්කිරීම් නැත.",bs_pending:"රැඳී සිටී",bs_accepted:"පිළිගත්තා",bs_on_the_way:"පැමිණෙමින්",bs_in_progress:"වැඩ කරමින්",bs_completed:"අවසන්",bs_cancelled:"අවලංගුයි",
+ rateIt:"මෙම වැඩය ඇගයීමට ලක් කරන්න",thanks:"ඇගයීමට ස්තූතියි",yourRating:"ඔබේ ඇගයීම",cashW:"මුදල්",problemBtn:"ගැටලුවක් වාර්තා කරන්න",cancelB:"වෙන්කිරීම අවලංගු කරන්න",cancelled:"වෙන්කිරීම අවලංගු විය",trackBtn:"මගේ වෙන්කිරීම බලන්න",nearby:"ආසන්න සේවකයන්",
+ tier_elite:"ප්‍රවීණ",per_fixed:"/ වැඩයට",per_day:"/ දිනට",per_point:"/ පොයින්ට්",per_hour:"/ පැයට",newRating:"නව",askPrice:"මිල ඉල්ලීමෙන්",tagline:"මඩකලපුව",back:"ආපසු",soon:"ඉක්මනින්",live:"ලබාගත හැක",
+ m1:"සේවාවක් වෙන්කරන්න",m1s:"සේවකයෙකු තෝරන්න",m2:"ඉක්මන් ගැළපුම",m2s:"ආසන්නතම සේවකයා",m3:"ප්‍රාදේශීය පුවත්",m3s:"උපදෙස්, දීමනා, පුවත්",
+ findH:"සේවකයෙකු සොයන්න",lService:"සේවාව",lArea:"ප්‍රදේශය",lDate:"දිනය",findBtn:"සොයන්න",
+ allH:"සියලුම සේවා",allSub:"මඩකලපුවේ සේවා {live}ක් ලබාගත හැක",fAll:"සියල්ල",
+ feedH:"ප්‍රාදේශීය පුවත්",feedSub:"උපදෙස්, දීමනා සහ ප්‍රාදේශීය පුවත්. සැමට නොමිලේ.",seeAll:"සියල්ල බලන්න",tTip:"උපදෙස",tOffer:"දීමනාව",tNews:"පුවත්",sample:"නියැදි පෝස්ටුව",findSvc:"{cat} සොයන්න",report:"වාර්තා කරන්න",
+ howH:"ක්‍රියා කරන ආකාරය",s1:"සේවාවක් තෝරන්න",s1d:"වෘත්තියක් තෝරා, ඔබ අසල සත්‍යාපිත සේවකයෙකු තෝරන්න.",s2:"මිල එකඟ වන්න",s2d:"වැඩ ආරම්භයට පෙර කතා කර, පරිමාව සහ මිල තහවුරු කරන්න.",s3:"වැඩෙන් පසු ගෙවන්න",s3d:"සෑහීමට පත්වූ පසු මුදලින් හෝ ඔන්ලයින් ගෙවන්න. ඉන්පසු සේවකයා ඇගයීමට ලක් කරන්න.",
+ provBandH:"ඔබ දක්ෂ සේවකයෙක්ද?",provBandP:"FIX-ON හා එක්වී ඔබ අසල රැකියා ලබාගන්න. ආරම්භ කිරීමට නොමිලේ.",provBandBtn:"සේවා සපයන්නෙකු වන්න",
+ nHome:"මුල් පිටුව",nAll:"සියලුම සේවා",nProv:"සේවා සපයන්නෙකු වන්න",nHelp:"WhatsApp උදව්",nLang:"භාෂාව",nTerms:"නියම",nPrivacy:"රහස්‍යතාව",nRules:"පුවත් රීති",footHours:"උදව්: පෙ.ව. 8 – ප.ව. 6, සෑම දිනකම",
+ slides:[{k:"මඩකලපුව පරීක්ෂණය",h:"විදුලි සහ ජලනල කාර්මිකයන් ඔබේ දොරකඩට",p:"සත්‍යාපිත සේවකයන්. වැඩය අවසන් වූ පසු පමණක් ගෙවන්න.",b:"දැන් වෙන්කරන්න",act:"book",art:"bolt"},
+  {k:"සේවා 27",h:"සෑම වෘත්තියක්ම, එකම තැනක",p:"වෛද්‍යවරුන්ගේ සිට පොල් කඩන්නන් දක්වා. සෑම මාසයකම තවත් එකතු වේ.",b:"සියලුම සේවා බලන්න",act:"services",art:"grid"},
+  {k:"දක්ෂ සේවකයන් සඳහා",h:"ඔබ අසල රැකියා ලබාගන්න",p:"ආරම්භ කිරීමට නොමිලේ. එක්වී ඔබ අසල රැකියා ලබාගන්න.",b:"සේවා සපයන්නෙකු වන්න",act:"join",art:"helmet"}],
+ catLive:"{area} හි {cat}",sortRec:"නිර්දේශිත",sortRating:"ඉහළම ඇගයීම්",sortPrice:"අඩුම මිල",sortReviews:"වැඩිම සමාලෝචන",sortOrders:"වැඩිම ඇණවුම්",searchPh:"වැඩ සොයන්න (උදා: ෆෑන්, ටැප්)",minP:"අවම LKR",maxP:"උපරිම LKR",clearF:"මකන්න",resN:"{n}ක් හමුවිය",reviewsW:"සමාලෝචන",ordersW:"ඇණවුම්",scopeRange:"මිල පරාසය",noMatch:"ගැළපෙන සේවා සපයන්නෙකු නැත. වෙනත් වචනයක් හෝ මිල පරාසයක් උත්සාහ කරන්න.",scopeH:"වැඩ පරාසය සහ ගාස්තු",selH:"අවශ්‍ය වැඩය තට්ටු කරන්න",selN:"{n}ක් තෝරා ඇත · ඇස්තමේන්තුව {t}",estNote:"ඇස්තමේන්තුවක් පමණි. අවසන් මිල සේවකයා සමඟ එකඟ වේ.",chatW:"{name} සමඟ කතාබස්",chatPh:"පණිවිඩයක් ලියන්න",chatNote:"කතාබස FIX-ON තුළම පවතී. සේවකයා ඔබේ වෙන්කිරීම පිළිගත් පසු පමණක් දුරකථන අංක බෙදාගනී.",send:"යවන්න",hidden:"[අංකය සඟවා ඇත]",demoReply:"ආයුබෝවන්! පණිවිඩයට ස්තූතියි. වේලාවක් තෝරා වෙන්කරන්න, මම තහවුරු කරමි. (නියැදි පිළිතුර)",chatEmpty:"ආයුබෝවන් කියා ප්‍රශ්නය අසන්න.",photoNote:"නියැදි ඡායාරූප. සැබෑ ඡායාරූප සේවකයාගෙන් ලැබේ.",before:"පෙර",after:"පසු",feeFree:"සැමවිටම නොමිලේ",scopeSel:"තෝරාගත් වැඩ",infoFee:"ඔබට ගාස්තුව",
+ tier_top:"ඉහළම ඇගයීම්",tier_ver:"සත්‍යාපිත",tier_new:"නව",rating:"ඇගයීම",jobs:"වැඩ",yrs:"වසර",from:"සිට",bookThis:"වෙන්කරන්න",sampleNote:"නියැදි සේවකයන්. දියත් කිරීමට පෙර සැබෑ සත්‍යාපිත සේවකයන් යොදන්න.",
+ availH:"ලබාගත හැකි වේලාවන්",nextFree:"ඊළඟ හිස් වේලාව",noSlots:"ඉදිරි දින 7 තුළ හිස් වේලාවක් නැත",today:"අද",tomorrow:"හෙට",slot_free:"හිස්",slot_booked:"වෙන්වී ඇත",slot_off:"නොමැත",slot_past:"ගතවිය",
+ projH:"අවසන් කළ වැඩ",projN:"අවසන් කළ වැඩ {n}",projDone:"අවසන්",viewProf:"පැතිකඩ බලන්න",askWA:"WhatsApp හරහා අසන්න",
+ close:"වසන්න",bookH:"වැඩයක් වෙන්කරන්න",anyone:"ඕනෑම කෙනෙක්",changeW:"වෙනස් කරන්න",chooseSvc:"සේවාව: {cat}",lName:"ඔබේ නම",lPhone:"දුරකථන අංකය",lWhen:"කැමති වේලාව",lAddress:"ලිපිනය",lProblem:"ගැටලුව කුමක්ද?",
+ payNote:"වැඩෙන් පසු මුදලින් ගෙවන්න. කොටස් සහ ද්‍රව්‍ය අමතරයි; වැඩ ආරම්භයට පෙර එකඟ වේ.",submit:"ඉදිරියට",okH:"ඉල්ලීම යැවිණි",okH2:"ඉල්ලීම {no} යැවිණි",waBtn:"WhatsApp හරහා යවන්න",copyBtn:"පණිවිඩය පිටපත් කරන්න",copied:"පිටපත් විය",
+ eName:"ඔබේ නම ඇතුළත් කරන්න",ePhone:"07 න් ආරම්භ වන ඉලක්කම් 10ක අංකයක්",eWhen:"වේලාවක් තෝරන්න",eAddress:"ලිපිනය ඇතුළත් කරන්න",eProblem:"ගැටලුව කෙටියෙන් විස්තර කරන්න",
+ step1:"පියවර 1 / 3",step2:"පියවර 2 / 3",step3:"පියවර 3 / 3",pH:"ඔබේ දුරකථන අංකය",pBtn:"කේතය යවන්න",guest:"පිවිසීමකින් තොරව බලන්න",oH:"කේතය ඇතුළත් කරන්න",oBtn:"තහවුරු කරන්න",fH:"ඔබ ගැන",fBtn:"ආරම්භ කරමු",
+ logout:"ඉවත් වන්න",signin:"පිවිසෙන්න",guestName:"අමුත්තා",guestSub:"ඉක්මනින් වෙන්කිරීමට පිවිසෙන්න"};
+(function(){
+ const g={1:"සෞඛ්‍යය",2:"ඉදිකිරීම් සහ ව්‍යුහය",3:"නිම්හිම් වැඩ සහ පද්ධති",4:"ගෘහ සේවා",5:"එළිමහන සහ භූමි අලංකරණය",6:"ද්‍රව්‍ය, උපකරණ සහ වෘත්තිකයන්"};
+ GROUPS.forEach(x=>x.si=g[x.id]);
+ const c={doctor:"වෛද්‍යවරයා",physio:"භෞත චිකිත්සකයා",nursing:"හෙදියන්","mason":"ගඩොල් වැඩ බාස්","mason-assistant":"ගඩොල් වැඩ සහායක",carpenter:"වඩු කාර්මිකයා","tile-layer":"ටයිල් බාස්","concrete-slab":"කොන්ක්‍රීට් ස්ලැබ්",aluminium:"ඇලුමිනියම් වැඩ",
+  electrician:"විදුලි කාර්මිකයා",plumber:"ජලනල කාර්මිකයා",painter:"පේන්ට් කරන්නා",welder:"වෙල්ඩින් කරන්නා",ac:"AC කාර්මිකයා",ceiling:"සිවිලිං වැඩ","well-digger":"ළිං කපන්නා",cleaner:"පිරිසිදු කරන්නා","house-worker":"ගෘහ සේවකයා",cushion:"කුෂන් වැඩ",
+  "tree-cutter":"ගස් කපන්නා",coconut:"පොල් කඩන්නා",landscaping:"භූමි අලංකරණය","stones-sand":"ගල්, වැලි, පස්","gully-bowser":"ගල්ලි බව්සර්",equipment:"උපකරණ අලුත්වැඩියා",contractors:"කොන්ත්‍රාත්කරුවන්",professionals:"වෘත්තිකයන්"};
+ CATS.forEach(x=>x.si=c[x.s]);
+})();
+
+/* ===== Helpers ===== */
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+let lang = store.get("fixon-lang") || "en";
+let user = store.get("fixon-user");
+let guest = store.get("fixon-guest") || false;
+const S = { show:"all", feed:"all", sort:"rec", cat:null, provider:null, area:"Batticaloa Town", lastView:"home" };
+const t = (k, vars={}) => String(T[lang][k] ?? T.en[k] ?? k).replace(/\{(\w+)\}/g, (_,v) => vars[v] ?? "");
+const nm = o => o[lang] || o.en;
+const cat = s => CATS.find(c => c.s === s);
+const wa = text => "#demo-contact";
+function toast(msg){ const el=$("#toast"); el.textContent=msg; el.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>el.hidden=true,1800); }
+
+/* ===== Router: #home, #feed, #book, #sent, #cat-<slug> ===== */
+function go(view){ if(location.hash === "#"+view) route(); else location.hash = view; }
+function route(){
+  const h = (location.hash || "#home").slice(1);
+  let v = h.startsWith("cat-") ? "cat" : h;
+  if(!["home","feed","book","sent","cat","bookings","provider","admin"].includes(v)) v = "home";
+  if(v === "cat"){ S.cat = h.slice(4); if(!cat(S.cat)) v = "home"; }
+  if(v === "sent" && !$("#msg").textContent) v = "book";
+  $$(".view").forEach(el => el.hidden = el.id !== "v-"+v);
+  if(v === "cat") renderCat();
+  if(v === "book") renderBook();
+  if(v === "feed") renderFeed();
+  if(v === "bookings") renderBookings();
+  if(v === "provider") renderProviderPortal();
+  if(v === "admin") renderAdminPortal();
+  $$(".mobile-nav [data-nav]").forEach(b=>b.setAttribute("aria-current", b.dataset.nav===v?"page":"false"));
+  if(v !== "sent") S.lastView = h;
+  closeMenu(); window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", () => { if(!$("#app").hidden) route(); });
+
+/* ===== Home ===== */
+const PHOTOS=new Set(["electrician","plumber","ac","cleaner","carpenter","painter","landscaping","doctor","mason"]);
+const POPULAR=["electrician","plumber","ac","cleaner","carpenter","painter","mason","doctor"];
+const photoFor=c=>c&&PHOTOS.has(c.s)?`assets/photos/${c.s}.webp`:null;
+function renderSlides(){
+  const copy={en:["YOUR LOCAL SERVICE NETWORK","Help is closer than you think.","Find people for repairs, home care and everyday work.","Browse services"],ta:["மட்டக்களப்பில் உங்கள் அருகிலேயே","உங்கள் தேவைக்கு உதவ ஒரு நபர்.","வீட்டு வேலைகள், பழுதுபார்த்தல், பராமரிப்பு — அனைத்தும் ஒரே இடத்தில்.","சேவைகளைப் பாருங்கள்"],si:["ඔබේ ප්‍රදේශයේ සේවා","ඔබට අවශ්‍ය සහය, ඔබ ළඟම.","නිවසේ අලුත්වැඩියා සහ දෛනික වැඩ සඳහා සේවා සොයන්න.","සේවා බලන්න"]}[lang];
+  $("#slides").innerHTML=`<article class="slide s1"><div class="feature-copy"><div class="k">${esc(copy[0])}</div><h2>${esc(copy[1])}</h2><p>${esc(copy[2])}</p><button type="button" class="btn feature-action" data-scroll="services">${esc(copy[3])} <span aria-hidden="true">→</span></button></div><img class="hero-art" src="assets/photos/landscaping.webp" alt="" width="550" height="306" fetchpriority="high"></article>`;
+}
+
+function tileHTML(c){
+  const photo=photoFor(c);
+  return `<div class="tile${c.live?'':' dim'}"><button type="button" class="tile-main" data-cat="${c.s}">${photo?`<img class="service-photo" src="${photo}" width="550" height="306" alt="" loading="${POPULAR.includes(c.s)?"eager":"lazy"}">`:`<span class="service-photo service-symbol c${c.g}">${svg(c.i,34)}</span>`}<span class="tname">${esc(nm(c))}<span aria-hidden="true" class="tile-arrow">›</span></span></button></div>`;
+}
+function renderGroups(){
+  const query = (document.querySelector("#serviceSearch")?.value || "").trim().toLowerCase();
+  let list = CATS.filter(c => (!query || [c.en,c.ta,c.si,c.s].some(v=>String(v||"").toLowerCase().includes(query))));
+  if (!query && !S.allServices) list = POPULAR.map(slug=>cat(slug));
+  $("#groups").innerHTML = !query && !S.allServices ? `<div class="tiles popular">${list.map(tileHTML).join("")}</div>` : GROUPS.map(g => {
+    const cs = list.filter(c => c.g === g.id);
+    if(!cs.length) return "";
+    return `<div class="group"><h3><i class="d${g.id}"></i>${esc(nm(g))}</h3><div class="tiles">${cs.map(tileHTML).join("")}</div></div>`;
+  }).join("");
+  const live = CATS.filter(c=>c.live).length;
+  $("#allSub").textContent = t("allSub",{live, soon: CATS.length-live});
+  $("#serviceExpand").textContent=t(S.allServices?"showLess":"showAll");
+  $("#servicesTitle").textContent=t(S.allServices||query?"allH":"popularH");
+  $("#serviceTools").dataset.expanded=String(Boolean(S.allServices||query));
+  $("#serviceSearch").setAttribute("aria-label",t("serviceSearch"));
+  if(!list.length) $("#groups").innerHTML=`<div class="empty">${t("noMatch")}</div>`;
+}
+function postHTML(p){
+  const c = p.cat && cat(p.cat), x = p[lang] || p.en;
+  return `<article class="post">
+    <div class="pic c${p.g}">${photoFor(c)?`<img src="${photoFor(c)}" alt="" loading="lazy" width="550" height="306">`:svg(p.icon,46)}</div>
+    <div class="body">
+      <div class="meta"><span class="tag t-${p.type}">${t({tip:"tTip",offer:"tOffer",news:"tNews"}[p.type])}</span><span>FIX-ON · ${t("sample")}</span></div>
+      <h3>${esc(x.h)}</h3><p>${esc(x.p)}</p>
+    </div>
+    <div class="foot">
+      <button type="button" data-like="${p.id}">${svg('heart',18)} <span>${p.likes}</span></button>
+      ${c ? `<button type="button" class="go" data-cat="${c.s}">${esc(t("findSvc",{cat:nm(c)}))} ›</button>` : `<button type="button" data-report="${p.id}">${svg('flag',16)} ${t("report")}</button>`}
+    </div>
+  </article>`;
+}
+function renderFeedPreview(){ $("#feedPreview").innerHTML = posts().slice(0,3).map(postHTML).join(""); }
+function renderFeed(){
+  $$("[data-feed]").forEach(b => b.setAttribute("aria-pressed", b.dataset.feed===S.feed));
+  $("#feedAll").innerHTML = posts().filter(p => S.feed==="all" || p.type===S.feed).map(postHTML).join("");
+}
+function fillSelects(){
+  const opt = c => `<option value="${c.s}">${esc(nm(c))}${c.live?'':' · '+t('soon')}</option>`;
+  const cur = $("#q-cat").value || "electrician";
+  $("#q-cat").innerHTML = GROUPS.map(g => `<optgroup label="${esc(nm(g))}">${CATS.filter(c=>c.g===g.id).map(opt).join("")}</optgroup>`).join("");
+  $("#q-cat").value = cur;
+  const areas = AREAS.map(a=>`<option value="${esc(a)}">${esc(areaName(a))}</option>`).join("");
+  ["#q-area","#area","#o-area"].forEach(s => { const v=$(s).value; $(s).innerHTML = areas; if(v) $(s).value = v; });
+  $("#mobileArea").innerHTML=`<option value="">${esc(t("allAreas"))}</option>`+areas; $("#mobileArea").value=S.homeArea||"";
+}
+
+/* ===== Category page ===== */
+function renderCat(){
+  const c = cat(S.cat), area = $("#q-area").value || S.area;
+  if(!c.live){
+    $("#catTitle").textContent = nm(c);
+    $("#catBody").innerHTML = `<div class="empty">
+      <span class="ico c${c.g}">${svg(c.i,42)}</span>
+      <span class="pill soon">${t("soon")}</span>
+      <h2>${esc(t("soonH",{area}))}</h2><p>${esc(t("soonP",{cat:nm(c)}))}</p>
+      <a class="btn btn-main" target="_blank" rel="noopener" href="${wa(t("notifyMsg",{cat:nm(c),area}))}">${svg('bell',20)} ${t("notify")}</a>
+    </div>
+    <div class="sec"><div class="head"><h2 style="font-size:20px">${t("liveNow")}</h2></div>
+      <div class="tiles">${CATS.filter(x=>x.live).map(tileHTML).join("")}</div></div>`;
+    return;
+  }
+  $("#catTitle").textContent = S.areaFilter ? t("catLive",{cat:nm(c),area:areaName(S.areaFilter)}) : nm(c);
+  if(S.lastCat !== S.cat){ S.q = ""; S.min = ""; S.max = ""; S.lastCat = S.cat; }
+  const sorts = ["rec","rating","reviews","orders","price"], sk = {rec:"sortRec",rating:"sortRating",reviews:"sortReviews",orders:"sortOrders",price:"sortPrice"};
+  $("#catBody").innerHTML = `
+    <div class="tools"><div class="role-controls"><label class="f">${t("lArea")}<select class="inp" id="resultArea"><option value="">${t("allAreas")}</option>${AREAS.map(a=>`<option value="${esc(a)}" ${S.areaFilter===a?"selected":""}>${esc(areaName(a))}</option>`).join("")}</select></label><label class="f">${t("lDate")}<input class="inp" id="resultDate" type="date" value="${esc(S.dateFilter||"")}"></label></div>
+      <input type="search" id="scopeQ" class="sbox" value="${esc(S.q||"")}" placeholder="${esc(t("searchPh"))}" aria-label="${esc(t("searchPh"))}" autocomplete="off">
+      <div class="prow"><label>${t("minP")}<input type="number" id="minP" inputmode="numeric" min="0" step="500" value="${esc(S.min||"")}"></label>
+        <label>${t("maxP")}<input type="number" id="maxP" inputmode="numeric" min="0" step="500" value="${esc(S.max||"")}"></label>
+        <button type="button" class="linkbtn" data-clearf>${t("clearF")}</button></div>
+      <div class="chips" role="group" aria-label="Sort">${sorts.map(k=>`<button type="button" class="chip" data-sort="${k}" aria-pressed="${S.sort===k}">${t(sk[k])}</button>`).join("")}</div>
+    </div>
+    <p class="note" id="resCount" style="margin:8px 0 12px"></p>
+    <div class="plist" id="plist"></div>`;
+  const photo=photoFor(c);
+  if(photo) $("#catBody").insertAdjacentHTML("afterbegin",`<div class="category-intro"><img src="${photo}" alt="" width="550" height="306"><div><h2>${esc(nm(c))}</h2><p>${t("compareH")}</p><small>${t("illustrationNote")}</small></div></div>`);
+  drawList();
+}
+const reviewsOf = p => FX.load().bookings.filter(b=>b.provider===p.id && b.rating).length;
+function hl(txt, q){ const e = esc(txt); if(!q) return e; const i = txt.toLowerCase().indexOf(q); return i<0 ? e : esc(txt.slice(0,i))+"<mark>"+esc(txt.slice(i,i+q.length))+"</mark>"+esc(txt.slice(i+q.length)); }
+function drawList(){
+  const c = cat(S.cat), q = (S.q||"").trim().toLowerCase(), mn = S.min===""||S.min==null ? 0 : +S.min, mx = S.max===""||S.max==null ? Infinity : +S.max;
+  const areaFilter = S.areaFilter || "";
+  const dateFilter = S.dateFilter || "";
+  let ps = providersFor(c.s).filter(p=>!areaFilter || p.area===areaFilter).filter(p=>!dateFilter || daySlots(p,new Date(dateFilter+"T00:00:00")).some(z=>z.st==="free")).map(p => {
+    const rates = (p.rates||[]).map((r,i)=>Object.assign({i},r));
+    const byName = q ? rates.filter(r => r.n.toLowerCase().includes(q)) : rates;
+    const other = q && !byName.length && ((p.skills||[]).some(x=>x.toLowerCase().includes(q)) || p.name.toLowerCase().includes(q));
+    const base = other ? rates : byName;
+    const shown = base.filter(r => r.p>=mn && r.p<=mx);
+    return Object.assign({}, p, {shown, lo: shown.length ? Math.min(...shown.map(r=>r.p)) : 0, hi: shown.length ? Math.max(...shown.map(r=>r.p)) : 0});
+  }).filter(p => p.shown.length);
+  const tierRank = {elite:-1,top:0,ver:1,new:2};
+  ps.sort(S.sort==="rating" ? (a,b)=>b.rating-a.rating : S.sort==="reviews" ? (a,b)=>reviewsOf(b)-reviewsOf(a) : S.sort==="orders" ? (a,b)=>b.jobs-a.jobs
+        : S.sort==="price" ? (a,b)=>a.lo-b.lo : (a,b)=> tierRank[a.tier]-tierRank[b.tier] || b.rating-a.rating);
+  $("#resCount").textContent = t("resN",{n:ps.length}) + " · " + t("sampleNote");
+  $("#plist").innerHTML = ps.length ? ps.map(p => `
+      <article class="provider">
+        <div class="row1"><span class="avatar">${esc(p.name.split(" ").pop()[0])}</span>
+          <div><span class="tier ${p.tier}">${t("demoProvider")}</span><h3>${esc(p.name)}</h3><div class="meta2">${esc(nm(c))} · ${esc(areaName(p.area))}</div></div></div>
+        <div class="stats"><div><b>${p.rating ? "★ "+p.rating.toFixed(1) : t("newRating")}</b><span>${reviewsOf(p)} ${t("reviewsW")}</span></div><div><b>${p.jobs}</b><span>${t("ordersW")}</span></div><div><b>${p.yrs}</b><span>${t("yrs")}</span></div></div>
+        <div class="result-price"><span>${t("scopeRange")}</span><b>${lkr(p.lo)}${p.hi>p.lo ? " – "+lkr(p.hi) : ""}</b></div>
+        <details class="rate-details" ${q?"open":""}><summary>${t("scopeH")} <span>${p.shown.length}</span></summary>${scopeList(p,p.shown,q)}</details>
+        ${availLine(p)}
+        <div class="price"><div></div><div class="btns"><button type="button" class="btn btn-line" data-prof="${p.id}">${t("viewProf")}</button><button type="button" class="btn btn-main" data-pick="${p.id}">${t("bookThis")}</button></div></div>
+      </article>`).join("") : `<div class="empty"><p>${t("noMatch")}</p></div>`;
+}
+document.addEventListener("input", e => {
+  const id = e.target.id;
+  if(id==="scopeQ"){ S.q = e.target.value; drawList(); }
+  else if(id==="minP"){ S.min = e.target.value; drawList(); }
+  else if(id==="maxP"){ S.max = e.target.value; drawList(); }
+});
+document.addEventListener("click", e => { if(e.target.closest("[data-clearf]")){ S.q = ""; S.min = ""; S.max = ""; renderCat(); } });
+
+/* ===== Booking ===== */
+function renderBook(){
+  const c = cat(S.cat && cat(S.cat)?.live ? S.cat : "electrician"); S.cat = c.s;
+  const p = providersFor(c.s).find(x=>x.id===S.provider);
+  $("#chosenBox").innerHTML = `<div class="chosen">
+    ${photoFor(c)?`<img class="chosen-photo" src="${photoFor(c)}" alt="" width="100" height="75">`:`<span class="avatar">${p ? esc(p.name.split(" ").pop()[0]) : svg(c.i,22)}</span>`}
+    <div style="flex:1;min-width:0"><b>${p ? esc(p.name) : t("anyone")}</b><div class="meta2">${esc(t("chooseSvc",{cat:nm(c)}))}${p&&p.from?` · ${t("from")} ${lkr(p.from)} ${t("per_"+p.unit)}`:""}</div></div>
+    <button type="button" class="linkbtn" data-cat="${c.s}">${t("changeW")}</button></div>`;
+  if(user){ if(!$("#name").value) $("#name").value = user.name; if(!$("#phone").value) $("#phone").value = "0"+user.phone; }
+  if(p && !$("#area").dataset.touched) $("#area").value = p.area;
+  else if(user && !$("#area").dataset.touched) $("#area").value = user.area;
+  if(!$("#when").value){ const d=new Date(); d.setDate(d.getDate()+1); d.setHours(9,0,0,0); $("#when").value = new Date(d - d.getTimezoneOffset()*6e4).toISOString().slice(0,16); }
+}
+$("#area").addEventListener("change", e => e.target.dataset.touched = "1");
+$("#bookBack").addEventListener("click", () => go(S.cat ? "cat-"+S.cat : "home"));
+const val = id => $("#"+id).value.trim();
+$("#form").addEventListener("submit", e => {
+  e.preventDefault();
+  if(!val("problem") && selScope(S.provider).length) $("#problem").value = selScope(S.provider).map(r=>r.n).join(", ");
+  const rules = {name:v=>v.length>1, phone:v=>/^07\d{8}$/.test(v.replace(/\s/g,"")), when:v=>!!v, address:v=>v.length>3, problem:v=>v.length>5};
+  let first = null;
+  for(const k in rules){
+    const good = rules[k](val(k));
+    $("#e-"+k).textContent = good ? "" : t("e"+k[0].toUpperCase()+k.slice(1));
+    $("#"+k).setAttribute("aria-invalid", !good);
+    if(!good && !first) first = k;
+  }
+  if(first){ $("#"+first).focus(); return; }
+  if(!user){ toast(t("demoSignFirst")); return; }
+  if(user && val("phone").replace(/\D/g,"").replace(/^0/,"")!==user.phone){ $("#e-phone").textContent=t("demoPhoneMismatch"); return; }
+  const c = cat(S.cat), p = providersFor(c.s).find(x=>x.id===S.provider);
+  const ts = new Date(val("when")).getTime(), mode = bookingMode(p, ts);
+  if(mode === "blocked"){ $("#e-when").textContent = t("eNotAvail"); $("#when").focus(); return; }
+  const when = new Date(val("when")).toLocaleString(lang==="ta"?"ta-LK":lang==="si"?"si-LK":"en-LK",{dateStyle:"medium",timeStyle:"short"});
+  const phone9 = val("phone").replace(/\D/g,"").replace(/^0/,"");
+  let no = "";
+  FX.update(db => { db.seq++; no = "FX-" + db.seq;
+    db.bookings.unshift({id:FX.uid("b"), no, cust:{name:val("name"), phone:phone9}, cat:c.s, provider:p ? p.id : null, area:val("area"),
+      when:new Date(val("when")).getTime(), address:val("address"), problem:val("problem"), scope:selScope(p?p.id:null), est:selScope(p?p.id:null).reduce((a,r)=>a+r.p,0), status:mode==="auto"?"accepted":"pending", auto:mode==="auto", needsConfirm:mode==="confirm", created:Date.now(), history:[{s:mode==="auto"?"accepted":"pending",at:Date.now()}]}); });
+  store.set("fixon-myphone", phone9);
+  $("#okTitle").textContent = t(mode==="auto"?"okAuto":mode==="confirm"?"okConf":"okH2",{no});
+  $("#okText").textContent = t(mode==="auto"?"okAutoSub":mode==="confirm"?"okConfSub":"okSub",{who: p ? p.name : t("nearby")});
+  const msg = [`*${t("mHead")} ${no}*`,`${t("mName")}: ${val("name")}`,`${t("mPhone")}: ${val("phone")}`,`${t("mService")}: ${nm(c)}`,
+    `${t("mProv")}: ${p ? p.name : t("anyone")}`,`${t("mArea")}: ${val("area")}`,`${t("mWhen")}: ${when}`,`${t("mAddr")}: ${val("address")}`,`${t("mProb")}: ${val("problem")}`, ...(selScope(p?p.id:null).length?[t("scopeSel")+": "+selScope(p.id).map(r=>r.n+" ("+lkr(r.p)+")").join(", ")]:[])].join("\n");
+  $("#msg").textContent = msg; $("#wa").href = wa(msg);
+  go("sent");
+});
+
+/* ===== My bookings ===== */
+const myPhone = () => user ? user.phone : (store.get("fixon-myphone") || "");
+const BSTEPS = ["pending","accepted","on_the_way","in_progress","completed"];
+function renderBookings(){
+  const db = FX.load(), ph = myPhone();
+  const list = db.bookings.filter(b => ph && b.cust.phone === ph).sort((a,b) => b.created - a.created);
+  if(!list.length){ $("#myList").innerHTML = `<div class="empty"><span class="ico c3">${svg("cal",42)}</span><h2>${t("noB")}</h2><button type="button" class="btn btn-main" data-nav="book" data-fresh>${t("m1")}</button></div>`; return; }
+  $("#myList").innerHTML = list.map(b => {
+    const c = cat(b.cat), p = db.providers.find(x => x.id === b.provider), idx = BSTEPS.indexOf(b.status);
+    const dsp = db.disputes.find(d => d.booking === b.id);
+    const canDispute = b.status === "completed" && !dsp && Date.now() - (b.history.slice(-1)[0]||{}).at < 48*36e5;
+    return `<article class="provider">
+      <div class="price booking-title"><div class="booking-service">${photoFor(c)?`<img class="booking-thumb" src="${photoFor(c)}" alt="" width="72" height="54">`:``}<div><span class="meta2">${b.no}</span><h3>${esc(nm(c))}</h3></div></div><span class="pill ${b.status==="completed"?"live":b.status==="cancelled"?"soon":"soon"}">${b.needsConfirm&&b.status==="pending"?t("bs_confirm"):t("bs_"+b.status)}</span></div>
+      ${idx >= 0 ? `<div class="booking-progress" aria-label="${esc(t("bs_"+b.status))}">${BSTEPS.map((s,i)=>`<div class="${i<=idx?"on":""}"><i></i><span>${esc(t("bs_"+s))}</span></div>`).join("")}</div>` : ""}
+      <div class="meta2">${new Date(b.when).toLocaleString(lang==="ta"?"ta-LK":lang==="si"?"si-LK":"en-LK",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})} · ${esc(areaName(b.area))}</div>
+      <div class="chosen"><span class="avatar">${p ? esc(p.name.split(" ").pop()[0]) : svg(c.i,22)}</span><div style="min-width:0"><b>${p ? esc(p.name) : t("finding")}</b>
+        <div class="meta2">${p && b.status !== "pending" && b.status !== "cancelled" ? esc(t("demoContact")) : p ? (b.needsConfirm ? t("bs_confirm") : t("waitReply")) : esc(t("openNote"))}</div></div></div>
+      <p class="meta2">${esc(b.problem)}</p>
+      ${b.auto?`<p class="meta2" style="color:var(--ok);font-weight:600">✓ ${t("autoTag")}</p>`:""}
+      ${b.status==="completed" ? `<p><b>${lkr(b.amount||0)}</b> <span class="meta2">· ${b.method==="online"?"Online":t("cashW")}</span></p>` : ""}
+      ${b.status==="completed" && !b.rating ? `<div><span class="flabel">${t("rateIt")}</span><div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-rate="${b.id}" data-stars="${n}" aria-label="${n} ★">${svg("star",28)}</button>`).join("")}</div></div>` : ""}
+      ${b.rating ? `<p class="meta2">${t("yourRating")}: ${"★".repeat(b.rating)}</p>` : ""}
+      ${dsp ? `<p class="demo">${dsp.status==="open" ? t("dispOpen") : esc(t("dispDone",{d:dsp.decision}))}</p>` : ""}
+      ${canDispute ? `<button type="button" class="linkbtn" data-dispute="${b.id}">${t("problemBtn")}</button>` : ""}
+      ${["pending","accepted"].includes(b.status) ? `<button type="button" class="btn btn-line" data-cancelb="${b.id}">${t("cancelB")}</button>` : ""}
+    </article>`;
+  }).join("");
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-rate],[data-dispute],[data-cancelb],[data-senddisp]"); if(!el) return;
+  const d = el.dataset;
+  if(d.rate){ const n = +d.stars; FX.update(db => { const b = db.bookings.find(x=>x.id===d.rate), p = db.providers.find(x=>x.id===b.provider); b.rating = n;
+      if(p){ const k = Math.max(1, p.jobs); p.rating = Math.round(((p.rating||n)*(k-1) + n) / k * 100) / 100; } }); toast(t("thanks")); renderBookings(); return; }
+  if(d.cancelb){ FX.update(db => { const b = db.bookings.find(x=>x.id===d.cancelb); b.status = "cancelled"; b.history.push({s:"cancelled",at:Date.now()}); }); toast(t("cancelled")); renderBookings(); return; }
+  if(d.dispute){ textSheet(t("dispH"), esc(t("dispP")), `<textarea class="inp" id="dispText" aria-label="${t("dispH")}"></textarea><button type="button" class="btn btn-main btn-block" data-senddisp="${d.dispute}">${t("dispSend")}</button>`); return; }
+  if(d.senddisp){ const r = $("#dispText").value.trim(); if(r.length < 5) return;
+    FX.update(db => db.disputes.unshift({id:FX.uid("d"), booking:d.senddisp, reason:r, by:"customer", at:Date.now(), status:"open", providerReply:null, decision:null}));
+    closeSheet(); renderBookings(); }
+});
+
+const CHAT20 = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>';
+/* ===== Added: availability slots, completed projects, auto-confirm, WhatsApp inquiry ===== */
+Object.assign(T.en,{
+  availH:"Available times", nextFree:"Next free", noSlots:"No free time in the next 7 days", today:"Today", tomorrow:"Tomorrow",
+  slot_free:"Free", slot_booked:"Booked", slot_off:"Not available", slot_past:"Passed",
+  projH:"Completed projects", projN:"{n} completed projects", projDone:"Done", viewProf:"View profile",
+  askWA:"Ask on WhatsApp", askMsg:"FIX-ON: I have a question about {who} ({cat}).",
+  autoNote:"This time is free. Your booking is confirmed straight away.",
+  confNote:"The worker is not free at this time and must confirm. Allowed for dates at least 4 days from today.",
+  blockNote:"Not available at this time. Pick a free time, or a date at least 4 days from today.",
+  eNotAvail:"Pick a free time, or a date at least 4 days away.",
+  okAuto:"Booking {no} confirmed", okAutoSub:"{who} is booked for this time. Details are in My bookings.",
+  okConf:"Request {no} sent", okConfSub:"{who} is not free at this time and must confirm the date. You will see the reply in My bookings.",
+  bs_confirm:"Waiting for the worker to confirm", autoTag:"Auto-confirmed", sortReviews:"Most reviews", sortOrders:"Most orders", searchPh:"Search scope, e.g. fan, tap, paint", minP:"Min LKR", maxP:"Max LKR", clearF:"Clear", resN:"{n} found", reviewsW:"reviews", ordersW:"orders", scopeRange:"Price range", noMatch:"No provider matches. Try another word or price range.", scopeH:"Scope of work and rates",selH:"Tap the work you need",selN:"{n} selected · est. {t}",estNote:"Estimate only. Final price is agreed with the worker.",chatW:"Chat with {name}",chatPh:"Type a message",chatNote:"Chat stays inside FIX-ON. Phone numbers are shared only after the worker accepts your booking.",send:"Send",hidden:"[number hidden]",demoReply:"Hello! Thanks for your message. Pick a time and book, and I will confirm. (Demo reply)",chatEmpty:"Say hello and ask your question.",photoNote:"Sample photos. Real job photos come from the worker.",before:"Before",after:"After",feeFree:"Free, always",scopeSel:"Chosen work"
+});
+Object.assign(T.ta,{
+  availH:"கிடைக்கும் நேரங்கள்", nextFree:"அடுத்த இடைவெளி", noSlots:"அடுத்த 7 நாட்களில் காலி நேரம் இல்லை", today:"இன்று", tomorrow:"நாளை",
+  slot_free:"காலி", slot_booked:"பதிவானது", slot_off:"கிடைக்காது", slot_past:"கடந்தது",
+  projH:"முடிந்த வேலைகள்", projN:"{n} முடிந்த வேலைகள்", projDone:"முடிந்தது", viewProf:"சுயவிவரம் பார்",
+  askWA:"WhatsApp-ல் கேளுங்கள்", askMsg:"FIX-ON: {who} ({cat}) பற்றி எனக்கு ஒரு கேள்வி உள்ளது.",
+  autoNote:"இந்த நேரம் காலியாக உள்ளது. உங்கள் பதிவு உடனே உறுதி செய்யப்படும்.",
+  confNote:"தொழிலாளர் இந்த நேரத்தில் காலியாக இல்லை; அவர் உறுதி செய்ய வேண்டும். இன்றிலிருந்து குறைந்தது 4 நாள் கழித்த திகதிகளுக்கு மட்டும்.",
+  blockNote:"இந்த நேரத்தில் கிடைக்காது. காலியான நேரத்தை, அல்லது இன்றிலிருந்து குறைந்தது 4 நாள் கழித்த திகதியைத் தேர்ந்தெடுங்கள்.",
+  eNotAvail:"காலியான நேரத்தை அல்லது 4 நாள் கழித்த திகதியைத் தேர்ந்தெடுங்கள்.",
+  okAuto:"பதிவு {no} உறுதி செய்யப்பட்டது", okAutoSub:"{who} இந்த நேரத்துக்கு பதிவாகியுள்ளார். விவரங்கள் என் பதிவுகளில்.",
+  okConf:"கோரிக்கை {no} அனுப்பப்பட்டது", okConfSub:"{who} இந்த நேரத்தில் காலியாக இல்லை; திகதியை அவர் உறுதி செய்ய வேண்டும். பதிலை என் பதிவுகளில் பார்க்கலாம்.",
+  bs_confirm:"தொழிலாளர் உறுதி செய்யக் காத்திருக்கிறது", autoTag:"தானாக உறுதியானது", sortReviews:"அதிக மதிப்புரை", sortOrders:"அதிக ஆர்டர்கள்", searchPh:"வேலையைத் தேடுங்கள் (Fan, குழாய்...)", minP:"குறைந்தது LKR", maxP:"அதிகபட்சம் LKR", clearF:"அழி", resN:"{n} கிடைத்தது", reviewsW:"மதிப்புரைகள்", ordersW:"ஆர்டர்கள்", scopeRange:"விலை வரம்பு", noMatch:"பொருத்தமான வழங்குநர் இல்லை. வேறு சொல் அல்லது விலை வரம்பை முயற்சிக்கவும்.", scopeH:"வேலை வரம்பு மற்றும் கட்டணங்கள்",selH:"தேவையான வேலையைத் தட்டுங்கள்",selN:"{n} தேர்வு · மதிப்பீடு {t}",estNote:"மதிப்பீடு மட்டுமே. இறுதி விலை தொழிலாளருடன் ஒப்புக்கொள்ளப்படும்.",chatW:"{name} உடன் அரட்டை",chatPh:"செய்தியை எழுதுங்கள்",chatNote:"அரட்டை FIX-ON-க்குள்ளேயே இருக்கும். தொழிலாளர் உங்கள் பதிவை ஏற்ற பின்பே தொலைபேசி எண்கள் பகிரப்படும்.",send:"அனுப்பு",hidden:"[எண் மறைக்கப்பட்டது]",demoReply:"வணக்கம்! செய்திக்கு நன்றி. நேரத்தைத் தேர்ந்து பதிவு செய்யுங்கள், நான் உறுதி செய்வேன். (மாதிரி பதில்)",chatEmpty:"வணக்கம் சொல்லி உங்கள் கேள்வியைக் கேளுங்கள்.",photoNote:"மாதிரிப் படங்கள். உண்மையான படங்கள் தொழிலாளரிடமிருந்து வரும்.",before:"முன்",after:"பின்",feeFree:"எப்போதும் இலவசம்",scopeSel:"தேர்ந்த வேலை"
+});
+
+/* Sample completed projects (replace with real photos and jobs from the provider app) */
+const PROJ = {
+  p1:[{en:"Full house rewiring, 3 bedrooms",ta:"3 படுக்கையறை வீட்டின் முழு வயரிங்",area:"Kallady",when:"Oct 2026",cost:48000},
+      {en:"Ceiling fans fitted in 6 rooms",ta:"6 அறைகளில் சீலிங் ஃபேன் பொருத்துதல்",area:"Batticaloa Town",when:"Sep 2026",cost:9500},
+      {en:"DB board upgrade and earth fix",ta:"DB போர்டு மேம்படுத்தல், எர்த் சரிசெய்தல்",area:"Kattankudy",when:"Aug 2026",cost:14500}],
+  p2:[{en:"Shop lighting and sockets",ta:"கடை விளக்கு, சொக்கெட் வேலை",area:"Kattankudy",when:"Oct 2026",cost:22000},
+      {en:"Home inverter setup",ta:"வீட்டு இன்வெர்ட்டர் பொருத்துதல்",area:"Eravur",when:"Sep 2026",cost:3500},
+      {en:"Switchboard repair",ta:"சுவிட்ச் போர்டு பழுது",area:"Kattankudy",when:"Aug 2026",cost:2400}],
+  p5:[{en:"Doorbell and switch repairs",ta:"டோர்பெல், சுவிட்ச் பழுது",area:"Eravur",when:"Nov 2026",cost:3200},
+      {en:"Fan replacement, 2 rooms",ta:"2 அறைகளில் ஃபேன் மாற்றம்",area:"Eravur",when:"Oct 2026",cost:5000},
+      {en:"New power point, kitchen",ta:"சமையலறையில் புதிய பவர் பாயிண்ட்",area:"Valaichchenai",when:"Oct 2026",cost:1500}],
+  p3:[{en:"Bathroom pipe re-fit",ta:"குளியலறை குழாய் மறு இணைப்பு",area:"Kallady",when:"Nov 2026",cost:26000},
+      {en:"Water motor and tank connection",ta:"தண்ணீர் மோட்டார், தொட்டி இணைப்பு",area:"Kallady",when:"Oct 2026",cost:11500},
+      {en:"Kitchen sink leak repair",ta:"சமையலறை சிங்க் கசிவு பழுது",area:"Batticaloa Town",when:"Sep 2026",cost:4200}],
+  p4:[{en:"Tap replacement, 4 taps",ta:"4 குழாய்கள் மாற்றம்",area:"Arayampathy",when:"Nov 2026",cost:7200},
+      {en:"Under-sink pipe joint repair",ta:"சிங்க் கீழ் குழாய் இணைப்பு பழுது",area:"Arayampathy",when:"Oct 2026",cost:2600},
+      {en:"Toilet fitting",ta:"கழிவறை பொருத்துதல்",area:"Kattankudy",when:"Sep 2026",cost:6500}]
+};
+const projectsOf = p => p.projects || PROJ[p.id] || [];
+
+/* Availability: weekly hours + days off (p.off) + existing bookings. Slots are 2-hour windows. */
+const DOWK = ["sun","mon","tue","wed","thu","fri","sat"];
+const dayKey = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const startOfDay = d => { const x = new Date(d); x.setHours(0,0,0,0); return x; };
+const addDays = (d,n) => { const x = startOfDay(d); x.setDate(x.getDate()+n); return x; };
+const DEMO_OFF = {p1:[2],p2:[1,2],p3:[3],p4:[2],p5:[1]};   // sample days off, counted from today
+const BLOCKING = ["pending","accepted","on_the_way","in_progress"];
+const toLocal = ts => new Date(ts - new Date(ts).getTimezoneOffset()*6e4).toISOString().slice(0,16);
+function offSet(p){ const s = new Set(p.off||[]); (DEMO_OFF[p.id]||[]).forEach(n => s.add(dayKey(addDays(new Date(),n)))); return s; }
+function busyAt(p, a, b, excludeId=null){ return FX.load().bookings.some(x => x.id!==excludeId && x.provider===p.id && BLOCKING.includes(x.status) && x.when<b && x.when+72e5>a); }
+function slotState(p, day, h){
+  const win = (p.hours||{})[DOWK[day.getDay()]];
+  if(!win || h<win[0] || h+2>win[1] || offSet(p).has(dayKey(day))) return "off";
+  const s = new Date(day); s.setHours(h,0,0,0);
+  if(s.getTime() < Date.now()+36e5) return "past";
+  return busyAt(p, s.getTime(), s.getTime()+72e5) ? "booked" : "free";
+}
+function daySlots(p, day){
+  const win = (p.hours||{})[DOWK[day.getDay()]];
+  if(!win || offSet(p).has(dayKey(day))) return [];
+  const out = []; for(let h=win[0]; h+2<=win[1]; h+=2) out.push({h, st:slotState(p,day,h)}); return out;
+}
+function nextFree(p){
+  for(let n=0;n<7;n++){ const day = addDays(new Date(),n), f = daySlots(p,day).find(s=>s.st==="free");
+    if(f){ const d = new Date(day); d.setHours(f.h,0,0,0); return d; } }
+  return null;
+}
+function isAvail(p, ts){
+  const d = new Date(ts), hh = d.getHours()+d.getMinutes()/60, win = (p.hours||{})[DOWK[d.getDay()]];
+  if(!win || hh<win[0] || hh+2>win[1] || offSet(p).has(dayKey(d)) || ts < Date.now()+36e5) return false;
+  return !busyAt(p, ts, ts+72e5);
+}
+/* auto = free slot, confirmed at once. confirm = worker must confirm, only for dates 4+ days away. blocked = not allowed. */
+function bookingMode(p, ts){
+  if(!Number.isFinite(ts) || ts < Date.now()+36e5) return "blocked";
+  if(!p) return "open";
+  if(isAvail(p, ts)) return "auto";
+  const days = Math.round((startOfDay(new Date(ts)) - startOfDay(new Date()))/864e5);
+  return days >= 4 ? "confirm" : "blocked";
+}
+const hlab = h => (h%12||12) + (h<12?" am":" pm");
+const slabel = h => hlab(h) + " – " + hlab(h+2);
+const dayLabel = (d,i) => i===0 ? t("today") : i===1 ? t("tomorrow") : d.toLocaleDateString(lang==="ta"?"ta-LK":lang==="si"?"si-LK":"en-LK",{weekday:"short",day:"numeric",month:"short"});
+function fmtNext(d){ const i = Math.round((startOfDay(d)-startOfDay(new Date()))/864e5); return dayLabel(d,i)+", "+slabel(d.getHours()); }
+
+function slotPicker(p, selTs){
+  const days = [...Array(7)].map((_,i) => addDays(new Date(),i));
+  const sd = S.slotDay || 0, day = days[sd], slots = daySlots(p, day);
+  return `<div class="chips" role="group" aria-label="${t("availH")}">${days.map((d,i) =>
+      `<button type="button" class="chip${daySlots(p,d).some(s=>s.st==="free")?"":" dim"}" data-day="${i}" aria-pressed="${i===sd}">${dayLabel(d,i)}</button>`).join("")}</div>
+    <div class="slots">${slots.length ? slots.map(s => { const ts = new Date(day).setHours(s.h,0,0,0);
+      return `<button type="button" class="slot ${s.st}${selTs===ts?" sel":""}" ${s.st==="free"?`data-slot="${ts}"`:"disabled"}>${slabel(s.h)}<small>${selTs===ts?"✓ ":""}${t("slot_"+s.st)}</small></button>`; }).join("")
+      : `<p class="note">${t("slot_off")}</p>`}</div>`;
+}
+function availLine(p){
+  const nf = nextFree(p);
+  return `<div class="avail"><i class="dot ${nf?"on":""}"></i><span>${nf ? t("nextFree")+": "+esc(fmtNext(nf)) : t("noSlots")}</span></div>
+    <button type="button" class="linkbtn" data-prof="${p.id}">${t("projN",{n:projectsOf(p).length})}</button>`;
+}
+function profSheet(id){
+  const p = FX.load().providers.find(x => x.id===id); if(!p) return;
+  S.profId = id; const c = catOf(p.cat), tr = tierOf(p);
+  openSheet(`<div class="top2"><span class="avatar">${esc(p.name.split(" ").pop()[0])}</span><div><span class="tier ${tr}">${t("demoProvider")}</span><h2 id="sheetTitle">${esc(p.name)}</h2><div class="meta2">${esc(nm(c))} · ${esc(areaName(p.area))}</div></div></div>
+    <div class="stats"><div><b>${p.rating?"★ "+p.rating.toFixed(1):t("newRating")}</b><span>${t("rating")}</span></div><div><b>${p.jobs}</b><span>${t("jobs")}</span></div><div><b>${p.yrs}</b><span>${t("yrs")}</span></div></div>
+    <div><h3 class="sh">${t("scopeH")}</h3><div class="skills">${(p.skills||[]).map(x=>`<span>${esc(x)}</span>`).join("")}</div>${scopeList(p,(p.rates||[]).map((r,i)=>Object.assign({i},r)),"")}</div>
+    <div><h3 class="sh">${t("availH")}</h3>${slotPicker(p, null)}</div>
+    <div><h3 class="sh">${t("projH")}</h3><p class="note">${t("photoNote")}</p><div class="proj">${projectsOf(p).map(x=>projHTML(x,c)).join("")}</div></div>
+    <button type="button" class="btn btn-line btn-block" data-chat="${p.id}">${CHAT20} ${t("chatW",{name:esc(p.name)})}</button>
+    <button type="button" class="btn btn-main btn-block" data-pick="${p.id}">${t("bookThis")}</button>`);
+}
+
+
+/* ===== Scope selection ===== */
+S.sel = {};
+const isSel = (pid,i) => (S.sel[pid]||[]).includes(i);
+function selScope(pid){ if(!pid) return []; const p = FX.load().providers.find(x=>x.id===pid); if(!p) return [];
+  return (S.sel[pid]||[]).slice().sort((a,b)=>a-b).map(i=>p.rates[i]).filter(Boolean); }
+function selText(pid){ const l = selScope(pid); return l.length ? t("selN",{n:l.length,t:lkr(l.reduce((a,r)=>a+r.p,0))}) : t("selH"); }
+function scopeList(p, items, q){
+  return `<ul class="scope">${items.map(r=>`<li><button type="button" class="sc" data-sc="${p.id}:${r.i}" aria-pressed="${isSel(p.id,r.i)}"><i class="cb"></i><span>${hl(r.n,q||"")}</span><b>${lkr(r.p)} <small>${t("per_"+r.u)}</small></b></button></li>`).join("")}</ul><div class="selbar" data-pid="${p.id}">${selText(p.id)}</div>`;
+}
+function refreshSel(pid){ $$('[data-sc^="'+pid+':"]').forEach(b => b.setAttribute("aria-pressed", isSel(pid,+b.dataset.sc.split(":")[1])));
+  $$('.selbar[data-pid="'+pid+'"]').forEach(el => el.textContent = selText(pid)); }
+function scopeBox(p){
+  const l = p ? selScope(p.id) : []; if(!l.length) return;
+  $("#chosenBox").insertAdjacentHTML("beforeend", `<div class="chosenScope"><b>${t("scopeSel")}</b><ul class="scope">${l.map(r=>`<li><div class="sc"><span>${esc(r.n)}</span><b>${lkr(r.p)} <small>${t("per_"+r.u)}</small></b></div></li>`).join("")}</ul><p class="note">${t("selN",{n:l.length,t:lkr(l.reduce((a,r)=>a+r.p,0))})}. ${t("estNote")}</p></div>`);
+}
+
+/* ===== In-app chat (stays inside FIX-ON so workers and customers deal through the platform) ===== */
+const chatKey = pid => pid + ":" + (myPhone() || "guest");
+function chatSheet(pid){
+  const p = FX.load().providers.find(x=>x.id===pid); if(!p) return; S.chatId = pid;
+  openSheet(`<div class="top2"><span class="avatar">${esc(p.name.split(" ").pop()[0])}</span><div><h2 id="sheetTitle">${t("chatW",{name:esc(p.name)})}</h2><div class="meta2">${esc(nm(catOf(p.cat)))}</div></div></div>
+    <p class="note">${t("chatNote")}</p><div class="chatlog" id="chatLog"></div>
+    <div class="chatin"><input id="chatTxt" class="sbox" maxlength="400" placeholder="${esc(t("chatPh"))}" autocomplete="off"><button type="button" class="btn btn-main" data-send>${t("send")}</button></div>`);
+  drawChat();
+}
+function drawChat(){
+  const el = $("#chatLog"); if(!el) return;
+  const m = (FX.load().chats||{})[chatKey(S.chatId)] || [];
+  el.innerHTML = m.length ? m.map(x=>`<div class="m ${x.f}">${esc(x.txt)}</div>`).join("") : `<p class="note">${t("chatEmpty")}</p>`;
+  el.scrollTop = el.scrollHeight;
+}
+function sendChat(){
+  const inp = $("#chatTxt"); let txt = inp.value.trim(); if(!txt) return;
+  txt = txt.replace(/\+?\d[\d\s-]{7,}\d/g, t("hidden"));   // phone numbers are not shared in chat
+  const k = chatKey(S.chatId), pid = S.chatId;
+  if(!user){ toast(t("demoSignFirst")); return; }
+  FX.update(db => { db.chats = db.chats||{}; (db.chats[k] = db.chats[k]||[]).push({f:"c",txt,at:Date.now()}); });
+  inp.value = ""; drawChat();
+  /* DEMO ONLY: remove this auto-reply when the provider app answers real chats */
+  // Provider can reply in the provider demo portal; no fake automated response.
+}
+document.addEventListener("click", e => {
+  const sc = e.target.closest("[data-sc]");
+  if(sc){ const [pid,i] = sc.dataset.sc.split(":"), n = +i, a = S.sel[pid] = S.sel[pid]||[]; const at = a.indexOf(n); at<0 ? a.push(n) : a.splice(at,1); refreshSel(pid); return; }
+  const ch = e.target.closest("[data-chat]"); if(ch){ chatSheet(ch.dataset.chat); return; }
+  if(e.target.closest("[data-send]")) sendChat();
+});
+document.addEventListener("keydown", e => { if(e.key==="Enter" && e.target.id==="chatTxt"){ e.preventDefault(); sendChat(); } });
+
+/* ===== Project photos (sample pictures until providers upload real ones: project.photos = [dataURL, ...]) ===== */
+const GCOL = ["#1d7a4a","#b0601f","#2f5fa8","#8a4fb0","#2e8a6a","#9a7a1a"];
+function mkPhoto(c, k){
+  const col = GCOL[c.g-1]||"#555";
+  const x = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}" stop-opacity="${k?1:.4}"/><stop offset="1" stop-color="#111" stop-opacity="${k?.55:.3}"/></linearGradient></defs><rect width="240" height="160" fill="url(#g)"/><g transform="translate(84 40) scale(3)" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="${k?1:.65}">${ICON[c.i]||""}</g></svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(x);
+}
+function projHTML(pr, c){
+  const real=Array.isArray(pr.photos)&&pr.photos.length, title=pr[lang]||pr.en;
+  return `<div class="pjw"><div class="pj"><span class="ico c${c.g}">${svg(c.i,24)}</span><div style="min-width:0"><b>${esc(title)}</b><div class="meta2">${esc(areaName(pr.area))} · ${esc(pr.when)} · ${lkr(pr.cost)}</div></div><span class="pill live">${t("projDone")}</span></div>${real?`<div class="pph">${pr.photos.filter(u=>typeof u==="string"&&u.startsWith("data:image/")).map(u=>`<figure><img src="${esc(u)}" alt="${esc(title)}" loading="lazy"></figure>`).join("")}</div>`:""}</div>`;
+}
+/* Booking page: slot picker, hint, default time */
+const _renderBook = renderBook;
+renderBook = function(){
+  _renderBook();
+  const c = cat(S.cat), p = providersFor(c.s).find(x => x.id===S.provider), box = $("#slotBox");
+  scopeBox(p);
+  if(!p){ box.hidden = true; box.innerHTML = ""; $("#whenHint").hidden = true; return; }
+  if(!S.when){ const day=S.dateFilter?new Date(S.dateFilter+"T00:00:00"):null; const f=day && daySlots(p,day).find(z=>z.st==="free"); const nf=f?new Date(day.setHours(f.h,0,0,0)):nextFree(p); if(nf) S.when = nf.getTime(); }
+  if(S.when) $("#when").value = toLocal(S.when);
+  box.hidden = false; box.innerHTML = `<span class="flabel">${t("availH")}</span>${slotPicker(p, S.when||null)}`;
+  updateHint(p);
+};
+function updateHint(p){
+  const h = $("#whenHint"), ts = new Date($("#when").value).getTime();
+  if(!p || !ts){ h.hidden = true; return; }
+  const m = bookingMode(p, ts); h.hidden = false;
+  h.className = "hint " + (m==="auto" ? "ok" : m==="confirm" ? "warn" : "err");
+  h.textContent = t(m==="auto" ? "autoNote" : m==="confirm" ? "confNote" : "blockNote");
+}
+$("#when").addEventListener("input", () => {
+  const p = providersFor((cat(S.cat)||{}).s).find(x => x.id===S.provider), ts = new Date($("#when").value).getTime();
+  S.when = ts || null; updateHint(p);
+  if(p){ const d = ts ? Math.round((startOfDay(new Date(ts))-startOfDay(new Date()))/864e5) : 0; if(d>=0 && d<7) S.slotDay = d;
+    $("#slotBox").innerHTML = `<span class="flabel">${t("availH")}</span>${slotPicker(p, S.when)}`; }
+});
+
+/* Floating WhatsApp inquiry button */
+const _applyLang = applyLang;
+applyLang = function(){ _applyLang(); const f = $("#fab"); if(f){ f.href = wa(t("helpMsg")); f.setAttribute("aria-label", t("askWA")); } };
+
+/* ===== Sheet (info pop-up) ===== */
+function openSheet(html){ $("#sheetIn").innerHTML = html + `<button type="button" class="btn btn-line btn-block" data-close>${t("close")}</button>`; $("#sheet").hidden=false; $("#scrim2").hidden=false; $("#sheet").querySelector("button")?.focus(); }
+function closeSheet(){ $("#sheet").hidden=true; $("#scrim2").hidden=true; }
+function infoSheet(s){
+  const c = cat(s), g = GROUPS.find(x=>x.id===c.g);
+  const fee = t("feeFree");
+  openSheet(`<div class="top2"><span class="ico c${c.g}">${svg(c.i,32)}</span><div><h2 id="sheetTitle">${esc(nm(c))}</h2></div></div>
+    <dl class="kv"><div><dt>${t("infoGroup")}</dt><dd>${esc(nm(g))}</dd></div><div><dt>${t("infoPrice")}</dt><dd>${esc(nm(c.price||g.price))}</dd></div>
+    <div><dt>${t("infoFee")}</dt><dd>${fee}</dd></div><div><dt>${t("infoStatus")}</dt><dd>${t(c.live?"statusLive":"statusSoon")}</dd></div></dl>
+    ${c.live ? `<button type="button" class="btn btn-main btn-block" data-cat="${c.s}">${esc(t("findSvc",{cat:nm(c)}))}</button>`
+             : `<a class="btn btn-main btn-block" target="_blank" rel="noopener" href="${wa(t("notifyMsg",{cat:nm(c),area:$("#q-area").value}))}">${t("notify")}</a>`}`);
+}
+const textSheet = (h,p,extra="") => openSheet(`<h2 id="sheetTitle">${esc(h)}</h2><div class="sub" style="font-size:15px">${p}</div>${extra}`);
+const joinSheet = () => textSheet(t("joinH"), esc(t("demoApply")), `<label class="f">${t("lName")}<input id="applyName" class="inp" maxlength="60"></label><label class="f">${t("lService")}<select class="inp" id="applyCat">${CATS.map(c=>`<option value="${c.s}">${esc(nm(c))}</option>`).join("")}</select></label><label class="f">${t("lArea")}<select class="inp" id="applyArea">${AREAS.map(a=>`<option value="${esc(a)}">${esc(areaName(a))}</option>`).join("")}</select></label><button type="button" class="btn btn-main btn-block" data-apply>${t("submit")}</button>`);
+
+/* ===== Menu drawer ===== */
+function openMenu(){ $("#drawer").hidden=false; $("#scrim").hidden=false; $("#menuBtn").setAttribute("aria-expanded","true"); $("#menuX").focus(); }
+function closeMenu(){ $("#drawer").hidden=true; $("#scrim").hidden=true; $("#menuBtn").setAttribute("aria-expanded","false"); }
+$("#menuBtn").addEventListener("click", openMenu);
+$("#me").addEventListener("click", openMenu);
+$("#menuX").addEventListener("click", closeMenu);
+$("#scrim").addEventListener("click", closeMenu);
+$("#scrim2").addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if(e.key==="Escape"){ closeMenu(); closeSheet(); } });
+
+/* ===== One click handler for shared actions ===== */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-nav],[data-scroll],[data-cat],[data-info],[data-pick],[data-act],[data-provider-join],[data-legal],[data-close],[data-like],[data-report],[data-show],[data-feed],[data-sort],[data-lang],[data-prof],[data-slot],[data-day]");
+  if(!el) return;
+  const d = el.dataset;
+  if(d.close !== undefined){ closeSheet(); return; }
+  if(d.prof){ S.slotDay = 0; profSheet(d.prof); return; }
+  if(d.day !== undefined){ S.slotDay = +d.day; if(!$("#sheet").hidden) profSheet(S.profId); else renderBook(); return; }
+  if(d.slot){ S.when = +d.slot; if(!$("#sheet").hidden){ const pp = FX.load().providers.find(x=>x.id===S.profId); S.cat = pp.cat; S.provider = S.profId; closeSheet(); go("book"); } else renderBook(); return; }
+  if(d.nav){ if(d.fresh !== undefined){ S.provider=null; S.when=null; S.slotDay=0; $("#when").value=""; $("#problem").value=""; } go(d.nav); return; }
+  if(d.scroll){ closeMenu(); closeSheet(); const scroll=()=>$("#"+d.scroll).scrollIntoView({behavior:"smooth"}); if($("#v-home").hidden){ go("home"); setTimeout(scroll,60); } else scroll(); return; }
+  if(d.info){ infoSheet(d.info); return; }
+  if(d.cat){ closeSheet(); S.provider=null; S.areaFilter=S.homeArea||""; S.dateFilter=""; go("cat-"+d.cat); return; }
+  if(d.pick){ const pp = FX.load().providers.find(x=>x.id===d.pick); if(pp) S.cat = pp.cat; closeSheet(); S.provider = d.pick; S.when = null; S.slotDay = 0; go("book"); return; }
+  if(d.act){ if(d.act==="book"){ S.cat="electrician"; S.provider=null; go("book"); } else if(d.act==="services"){ $("#services").scrollIntoView({behavior:"smooth"}); } else joinSheet(); return; }
+  if(d.providerJoin !== undefined){ closeMenu(); joinSheet(); return; }
+  if(d.legal !== undefined){ textSheet(t("legalH"), esc(t("legalP"))); return; }
+  if(d.like){ const liked=store.get("fixon-likes")||[]; if(!liked.includes(d.like)){ liked.push(d.like);store.set("fixon-likes",liked); let n=0; FX.update(db => { const p=db.posts.find(x=>x.id===d.like); p.likes++; n=p.likes; }); el.classList.add("on"); el.style.color="var(--err)"; el.querySelector("span").textContent=n; } return; }
+  if(d.report){ FX.update(db => { const p=db.posts.find(x=>x.id===d.report); if(p) p.reports++; }); toast(t("reported")); return; }
+  if(d.show){ S.show=d.show; $$("[data-show]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.show===S.show)); renderGroups(); return; }
+  if(d.feed){ S.feed=d.feed; renderFeed(); return; }
+  if(d.sort){ S.sort=d.sort; renderCat(); return; }
+  if(d.lang){ setLang(d.lang); return; }
+});
+$("#qmBtn").addEventListener("click", () => textSheet(t("m2"), esc(t("quickDemo")), `<label class="f">${t("lService")}<select id="quickCat" class="inp">${CATS.map(c=>`<option value="${c.s}">${esc(nm(c))}</option>`).join("")}</select></label><button type="button" class="btn btn-main btn-block" data-quick>${t("submit")}</button>`));
+$("#helpBtn").addEventListener("click", () => { closeMenu(); toast(t("demoContact")); });
+$("#find").addEventListener("submit", e => { e.preventDefault(); S.area=$("#q-area").value; S.areaFilter=S.area; S.dateFilter=$("#q-date").value; S.provider=null; go("cat-"+$("#q-cat").value); });
+$("#installHow").addEventListener("click", () => textSheet(t("instSheetH"), t("instSheet")));
+$("#installX").addEventListener("click", () => { $("#install").hidden = true; store.set("fixon-install-x", true); });
+
+/* ===== Language ===== */
+function setLang(l){ lang = l; store.set("fixon-lang", l); applyLang(); }
+function applyLang(){
+  document.documentElement.lang = lang;
+  $$("[data-i]").forEach(el => el.textContent = t(el.dataset.i));
+  $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang===lang));
+  renderSlides(); renderGroups(); renderFeedPreview(); fillSelects(); renderWho();
+  if(!$("#v-cat").hidden) renderCat();
+  if(!$("#v-feed").hidden) renderFeed();
+  if(!$("#v-bookings").hidden) renderBookings();
+  if(!$("#v-book").hidden) renderBook();
+  if(!$("#v-provider").hidden) renderProviderPortal();
+  if(!$("#v-admin").hidden) renderAdminPortal();
+  $$("[data-placeholder]").forEach(e=>e.placeholder=t(e.dataset.placeholder));
+  if(!$("#resend").disabled) $("#resend").textContent = t("oResend");
+}
+function renderWho(){
+  $("#me").hidden = !user; if(user){ $("#me").textContent = user.name[0].toUpperCase(); $("#me").setAttribute("aria-label", user.name); }
+  $("#me2").textContent = user ? user.name[0].toUpperCase() : "?";
+  $("#whoName").textContent = user ? user.name : t("guestName");
+  $("#whoSub").textContent = user ? `+94 ${user.phone.slice(0,2)} ${user.phone.slice(2,5)} ${user.phone.slice(5)} · ${user.area}` : t("guestSub");
+  $("#logoutTxt").textContent = user ? t("logout") : t("signin");
+}
+
+/* ===== First-time setup ===== */
+let phoneNo = "", timer = null;
+function showStep(id){
+  $$("#onb > .panel").forEach(p => p.hidden = p.id !== id);
+  const first = $("#"+id).querySelector("input:not([type=checkbox])");
+  if(first) setTimeout(()=>first.focus(), 50);
+  window.scrollTo(0,0);
+}
+function enterApp(){ $("#onb").hidden = true; $("#app").hidden = false; renderWho(); route(); }
+function startOnboarding(){ $("#app").hidden = true; closeMenu(); $("#onb").hidden = false; showStep("s-lang"); }
+function runResendTimer(){
+  let s = 30; clearInterval(timer);
+  const b = $("#resend");
+  const tick = () => {
+    if(s <= 0){ clearInterval(timer); b.disabled = false; b.textContent = t("oResend"); return; }
+    b.disabled = true; b.textContent = `${t("oResendIn")} 0:${String(s).padStart(2,"0")}`; s--;
+  };
+  tick(); timer = setInterval(tick, 1000);
+}
+const otpValue = () => $$("#otp input").map(i => i.value).join("");
+$$("[data-pick-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.pickLang); showStep("s-phone"); }));
+$$("[data-go]").forEach(b => b.addEventListener("click", () => showStep(b.dataset.go)));
+$("#guest").addEventListener("click", () => { user = null; guest = true; store.set("fixon-guest", true); enterApp(); });
+$("#s-phone").addEventListener("submit", e => {
+  e.preventDefault();
+  const digits = $("#o-phone").value.replace(/\D/g,"").replace(/^0/,"");
+  if(digits!=="771234567"){ $("#e-o-phone").textContent = t("demoPhoneMismatch"); $("#o-phone").focus(); return; }
+  $("#e-o-phone").textContent = ""; phoneNo = digits;
+  $("#o-sent").textContent = `+94 ${digits.slice(0,2)} ${digits.slice(2,5)} ${digits.slice(5)}`;
+  $$("#otp input").forEach(i => i.value = ""); $("#e-otp").textContent = "";
+  showStep("s-otp"); runResendTimer();
+});
+$("#otp").addEventListener("input", e => {
+  const i = e.target; i.value = i.value.replace(/\D/g,"").slice(-1);
+  if(i.value && i.nextElementSibling) i.nextElementSibling.focus();
+  if(otpValue().length === 6) $("#s-otp").requestSubmit();
+});
+$("#otp").addEventListener("keydown", e => { if(e.key === "Backspace" && !e.target.value && e.target.previousElementSibling) e.target.previousElementSibling.focus(); });
+$("#otp").addEventListener("paste", e => {
+  const code = (e.clipboardData.getData("text") || "").replace(/\D/g,"").slice(0,6);
+  if(!code) return; e.preventDefault();
+  $$("#otp input").forEach((i,n) => i.value = code[n] || "");
+  if(code.length === 6) $("#s-otp").requestSubmit();
+});
+$("#resend").addEventListener("click", runResendTimer);
+$("#s-otp").addEventListener("submit", e => {
+  e.preventDefault();
+  if(otpValue() !== DEMO_OTP){ $("#e-otp").textContent = t("eOtp"); $("#d1").focus(); return; }
+  clearInterval(timer); showStep("s-profile");
+});
+$("#s-profile").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("#o-name").value.trim();
+  $("#e-o-name").textContent = name.length > 1 ? "" : t("eName");
+  $("#e-o-agree").textContent = $("#o-agree").checked ? "" : t("eAgree");
+  if(name.length < 2 || !$("#o-agree").checked) return;
+  user = { name, phone: phoneNo, area: $("#o-area").value };
+  store.set("fixon-user", user); store.del("fixon-guest");
+  $("#q-area").value = user.area;
+  enterApp();
+});
+$("#logout").addEventListener("click", () => { store.del("fixon-user"); store.del("fixon-guest"); user = null; guest = false; $("#name").value=""; $("#phone").value=""; startOnboarding(); });
+
+/* ===== Live updates from the provider and admin apps ===== */
+FX.onChange(() => { syncLive(); if($("#app").hidden) return; renderGroups(); renderFeedPreview(); fillSelects();
+  if(!$("#v-cat").hidden) renderCat(); if(!$("#v-feed").hidden) renderFeed(); if(!$("#v-bookings").hidden) renderBookings(); });
+
+/* Demonstration workspace. All actions remain in browser storage. */
+Object.assign(T.en,{dateOptional:"Date (optional)",demoBanner:"Demo workspace · Sample providers and bookings only. No real requests are sent.",demoLogin:"Use demo account",account:"Account",demoWorkspace:"Demo workspaces",providerPortal:"Provider workspace",adminPortal:"Admin workspace",serviceSearch:"Search all 27 services",showAll:"Show all services",showLess:"Show popular services",allAreas:"All areas",demoProvider:"Demo profile",demoContact:"Contact and external messages are disabled in this demo.",demoSignFirst:"Use the demo account to chat.",demoPhoneMismatch:"Use the signed-in demo phone number.",demoApply:"Send a sample application. Do not enter real identity documents or personal information.",quickDemo:"Send a sample open request for a provider to accept. No real dispatch takes place.",demoSaved:"Saved in demo",jobsWaiting:"Waiting requests",activeJobs:"Active jobs",doneJobs:"Completed jobs",selectProvider:"Choose demo provider",acceptJob:"Accept request",nextJob:"Advance status",finishJob:"Complete job",jobAmount:"Final amount (LKR)",onlineState:"Accept new jobs",applicationsH:"Applications",approve:"Approve demo",reject:"Reject",disputesH:"Disputes",resolve:"Resolve demo",moderation:"Feed moderation",hidePost:"Hide post",noItems:"Nothing here yet",providerInbox:"Customer messages",reply:"Reply",submitReview:"Review booking",reviewH:"Review your booking",reviewNote:"Demo request only. Rates are estimates; no charge will be made.",confirmRequest:"Confirm request",applied:"Application submitted in demo",demoLegal:"Demo only. Do not submit real personal information. Live terms and privacy policy are not published yet.",demoFeed:"Sample local feed · not live notices",resetDemo:"Reset sample data",resetWarning:"Reset all sample bookings, applications and messages in this browser?",demoSigned:"Demo account active"});
+Object.assign(T.ta,{dateOptional:"திகதி (விருப்பம்)",demoBanner:"Demo மட்டும் · மாதிரி நபர்கள், பதிவுகள். உண்மையான கோரிக்கை அனுப்பப்படாது.",demoLogin:"Demo கணக்கு",account:"கணக்கு",demoWorkspace:"Demo பகுதிகள்",providerPortal:"சேவை வழங்குநர் பகுதி",adminPortal:"நிர்வாக பகுதி",serviceSearch:"27 சேவைகளிலும் தேடுங்கள்",showAll:"அனைத்து சேவைகளும்",showLess:"பிரபலமான சேவைகள்",allAreas:"எல்லாப் பகுதிகளும்",demoProvider:"மாதிரி விவரம்",demoContact:"Demo-வில் வெளிப்புற தொடர்பு இல்லை.",demoSignFirst:"Chat செய்ய Demo கணக்கைப் பயன்படுத்துங்கள்.",demoPhoneMismatch:"Demo கணக்கின் எண்ணைப் பயன்படுத்துங்கள்.",demoApply:"மாதிரி விண்ணப்பம் மட்டும். உண்மையான அடையாள அட்டை அல்லது தனிப்பட்ட தகவல் வேண்டாம்.",quickDemo:"அருகிலுள்ள நபர் ஏற்க மாதிரி கோரிக்கையை அனுப்புங்கள். உண்மையான நபருக்கு அனுப்பப்படாது.",demoSaved:"Demo-வில் சேமிக்கப்பட்டது",jobsWaiting:"காத்திருக்கும் பதிவுகள்",activeJobs:"நடக்கும் வேலைகள்",doneJobs:"முடிந்த வேலைகள்",selectProvider:"மாதிரி நபரைத் தேர்வு செய்யுங்கள்",acceptJob:"கோரிக்கையை ஏற்றுக்கொள்",nextJob:"அடுத்த நிலை",finishJob:"வேலையை முடி",jobAmount:"இறுதித் தொகை (ரூ.)",onlineState:"புதிய வேலைகளை ஏற்கலாம்",applicationsH:"விண்ணப்பங்கள்",approve:"Demo ஒப்புதல்",reject:"நிராகரி",disputesH:"புகார்கள்",resolve:"Demo தீர்வு",moderation:"செய்தி நிர்வாகம்",hidePost:"மறை",noItems:"இன்னும் எதுவும் இல்லை",providerInbox:"வாடிக்கையாளர் செய்திகள்",reply:"பதில்",submitReview:"பதிவைச் சரிபார்",reviewH:"உங்கள் பதிவைச் சரிபாருங்கள்",reviewNote:"மாதிரி பதிவு மட்டும். கட்டணம் செலுத்த வேண்டியதில்லை.",confirmRequest:"பதிவை உறுதி செய்",applied:"மாதிரி விண்ணப்பம் அனுப்பப்பட்டது",demoLegal:"Demo மட்டும். உண்மையான தனிப்பட்ட தகவல்களைச் சேர்க்க வேண்டாம். விதிமுறைகள் இன்னும் வெளியிடப்படவில்லை.",demoFeed:"மாதிரி செய்திகள் மட்டும்",resetDemo:"Demo தகவல்களை மீட்டமை",resetWarning:"இந்த browser-இல் உள்ள அனைத்து மாதிரி பதிவுகளையும் மீட்டமைக்கவா?",demoSigned:"Demo கணக்கு செயல்படுகிறது",m2:"உடனடி உதவி",m2s:"அருகிலுள்ள நபர்",m1:"சேவையை பதிவு செய்",myB:"என் பதிவுகள்",chatW:"{name} உடன் Chat",chatPh:"செய்தி எழுதுங்கள்",allSub:"27 வகையான சேவைகள் · மட்டக்களப்பு",submit:"தொடருங்கள்"});
+Object.assign(T.si,{dateOptional:"දිනය (විකල්ප)",demoBanner:"නියැදියක් පමණි · සැබෑ ඉල්ලීම් යවන්නේ නැත.",demoLogin:"Demo ගිණුම",account:"ගිණුම",demoWorkspace:"Demo අංශ",providerPortal:"සේවා සපයන්නා",adminPortal:"පරිපාලනය",serviceSearch:"සේවා සොයන්න",showAll:"සියලු සේවා",showLess:"ජනප්‍රිය සේවා",allAreas:"සියලු ප්‍රදේශ",demoProvider:"නියැදි පැතිකඩ",demoContact:"Demo තුළ සැබෑ සම්බන්ධතා නැත.",demoSignFirst:"Demo ගිණුම භාවිතා කරන්න.",demoPhoneMismatch:"Demo දුරකථන අංකය භාවිතා කරන්න.",demoApply:"නියැදි අයදුම්පතක් පමණි. සැබෑ පුද්ගලික දත්ත ඇතුළත් නොකරන්න.",quickDemo:"නියැදි සේවා ඉල්ලීමක් යවන්න.",demoSaved:"සුරකින ලදී",jobsWaiting:"රැඳී ඇති ඉල්ලීම්",activeJobs:"ක්‍රියාත්මක වැඩ",doneJobs:"අවසන් වැඩ",selectProvider:"නියැදි සේවකයා තෝරන්න",acceptJob:"පිළිගන්න",nextJob:"ඊළඟ තත්ත්වය",finishJob:"අවසන් කරන්න",jobAmount:"අවසන් මුදල (LKR)",onlineState:"නව වැඩ පිළිගන්න",applicationsH:"අයදුම්පත්",approve:"අනුමත කරන්න",reject:"ප්‍රතික්ෂේප කරන්න",disputesH:"පැමිණිලි",resolve:"විසඳන්න",moderation:"පුවත් පාලනය",hidePost:"සඟවන්න",noItems:"තවම නැත",providerInbox:"පාරිභෝගික පණිවිඩ",reply:"පිළිතුරු",submitReview:"වෙන්කිරීම පරීක්ෂා කරන්න",reviewH:"වෙන්කිරීම පරීක්ෂා කරන්න",reviewNote:"නියැදියක් පමණි. ගාස්තු අය නොකෙරේ.",confirmRequest:"තහවුරු කරන්න",applied:"නියැදි අයදුම්පත යැවිණි",demoLegal:"නියැදියක් පමණි. සැබෑ පුද්ගලික දත්ත ඇතුළත් නොකරන්න.",demoFeed:"නියැදි පුවත් පමණි",resetDemo:"නියැදිය නැවත සකසන්න",resetWarning:"නියැදි දත්ත නැවත සකසන්නද?",demoSigned:"Demo ගිණුම සක්‍රියයි"});
+const areaTranslations={ta:["மட்டக்களப்பு நகரம்","கல்லடி","காத்தான்குடி","ஏறாவூர்","ஆரையம்பதி","வாழைச்சேனை","செங்கலடி","களுவாஞ்சிகுடி"],si:["මඩකලපුව","කල්ලඩි","කාත්තන්කුඩි","එරාවුර්","ආරයම්පති","වාලච්චේන","චෙන්කලඩි","කලවංචිකුඩි"]};
+function areaName(a){return areaTranslations[lang]?.[AREAS.indexOf(a)] || a;}
+T.en.feedSub=T.en.demoFeed; T.ta.feedSub=T.ta.demoFeed; T.si.feedSub=T.si.demoFeed;
+T.en.allSub="27 service types · Batticaloa demo"; T.en.m2s="Open request"; T.en.s1d="Choose a trade and compare example providers near you."; T.ta.s1d="சேவையைத் தேர்வு செய்து, அருகிலுள்ள மாதிரி நபர்களைப் பாருங்கள்."; T.en.howH="How booking works";
+T.en.legalP=T.en.demoLegal; T.ta.legalP=T.ta.demoLegal; T.si.legalP=T.si.demoLegal;
+T.en.demoSignFirst="Use the demo account before booking or chatting.";
+// Avoid duplicate demo likes and stale filter selections.
+$("#serviceSearch").addEventListener("input",renderGroups);
+$("#mobileArea").addEventListener("change",e=>{S.homeArea=e.target.value;if(S.homeArea)$("#q-area").value=S.homeArea;});
+$("#serviceExpand").addEventListener("click",()=>{S.allServices=!S.allServices;if(!S.allServices)$("#serviceSearch").value="";renderGroups()});
+$("#mobileAccount").addEventListener("click",openMenu);
+$$('[data-icon]').forEach(e=>e.innerHTML=svg(e.dataset.icon,23));
+$("#form button[type=submit]").setAttribute("data-i","submitReview");
+let allowSubmit=false;
+// Confirmation sheet before the original booking handler runs.
+$("#form").addEventListener("submit",e=>{
+  if(allowSubmit){allowSubmit=false;return;}
+  const c=cat(S.cat), p=providersFor(c.s).find(x=>x.id===S.provider),ts=new Date(val("when")).getTime();
+  if(!val("problem")&&selScope(S.provider).length)$("#problem").value=selScope(S.provider).map(r=>r.n).join(", ");
+  const valid=val("name").length>1&&/^07\d{8}$/.test(val("phone").replace(/\s/g,""))&&val("address").length>3&&val("problem").length>5&&bookingMode(p,ts)!=="blocked";
+  if(!valid||!user)return; // original handler reports errors
+  if(user&&val("phone").replace(/\D/g,"").replace(/^0/,"")!==user.phone)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  textSheet(t("reviewH"),esc(t("reviewNote")),`<dl class="kv"><div><dt>${t("lService")}</dt><dd>${esc(nm(c))}</dd></div><div><dt>${t("mProv")}</dt><dd>${esc(p?.name||t("anyone"))}</dd></div><div><dt>${t("lArea")}</dt><dd>${esc(areaName(val("area")))}</dd></div><div><dt>${t("lWhen")}</dt><dd>${esc(new Date(ts).toLocaleString())}</dd></div><div><dt>${t("scopeSel")}</dt><dd>${lkr(selScope(p?.id).reduce((a,r)=>a+r.p,0))}</dd></div></dl><button type="button" class="btn btn-main btn-block" data-confirm-request>${t("confirmRequest")}</button>`);
+},true);
+function demoLogin(){user={name:"Demo Customer",phone:"771234567",area:"Batticaloa Town"};guest=false;store.set("fixon-user",user);store.del("fixon-guest");$("#name").value=user.name;$("#phone").value="0"+user.phone;$("#q-area").value=user.area;enterApp();closeMenu();toast(t("demoSigned"));}
+function metric(n,label){return `<div class="metric"><b>${esc(n)}</b><span>${esc(label)}</span></div>`;}
+function roleEmpty(){return `<div class="empty">${t("noItems")}</div>`;}
+function renderProviderPortal(){
+ const db=FX.load();const providers=db.providers.filter(p=>p.status==="approved");let p=providers.find(p=>p.id===S.demoProvider)||providers[0];if(!p)return;S.demoProvider=p.id;
+ const jobs=db.bookings.filter(b=>b.provider===p.id || (!b.provider&&b.status==="pending"&&b.cat===p.cat&&b.area===p.area));
+ const incoming=jobs.filter(b=>b.status==="pending"),active=jobs.filter(b=>["accepted","on_the_way","in_progress"].includes(b.status)),done=jobs.filter(b=>b.status==="completed");
+ const jobCard=b=>`<article class="provider"><div><span class="meta2">${esc(b.no)} · ${esc(areaName(b.area))}</span><h3>${esc(nm(cat(b.cat)))}</h3><p class="meta2">${esc(b.problem)}</p><p class="meta2">${esc(new Date(b.when).toLocaleString())}</p><p>${esc(t("bs_"+b.status))}</p></div><div>${b.status==="pending"?`<button class="btn btn-main" data-job="${b.id}">${t("acceptJob")}</button>`:b.status==="in_progress"?`<label class="f">${t("jobAmount")}<input class="inp" type="number" min="1" max="10000000" id="amount-${b.id}" value="${Math.max(b.est||1500,1)}"></label><button class="btn btn-main" data-job="${b.id}">${t("finishJob")}</button>`:["accepted","on_the_way"].includes(b.status)?`<button class="btn btn-main" data-job="${b.id}">${t("nextJob")}</button>`:b.amount?`<b>${lkr(b.amount)}</b>`:""}</div></article>`;
+ const chats=Object.entries(db.chats||{}).filter(([k])=>k.startsWith(p.id+":")&&k.split(":")[1]!=="guest");
+ $("#providerBody").innerHTML=`<div class="role-controls"><label class="f">${t("selectProvider")}<select class="inp" id="demoProviderSelect">${providers.map(v=>`<option value="${v.id}" ${v.id===p.id?"selected":""}>${esc(v.name)} · ${esc(nm(cat(v.cat)))}</option>`).join("")}</select></label><label class="check"><input type="checkbox" id="providerOnline" ${p.online?"checked":""}>${t("onlineState")}</label></div><div class="metrics">${metric(incoming.length,t("jobsWaiting"))}${metric(active.length,t("activeJobs"))}${metric(done.length,t("doneJobs"))}</div><h2 class="section-title">${t("jobsWaiting")}</h2><div class="rolelist">${incoming.map(jobCard).join("")||roleEmpty()}</div><h2 class="section-title">${t("activeJobs")}</h2><div class="rolelist">${active.map(jobCard).join("")||roleEmpty()}</div><h2 class="section-title">${t("doneJobs")}</h2><div class="rolelist">${done.map(jobCard).join("")||roleEmpty()}</div><h2 class="section-title">${t("providerInbox")}</h2><div class="rolelist">${chats.map(([k,msgs],i)=>`<article class="provider"><div><h3>Demo conversation ${i+1}</h3><div class="chatlog">${msgs.map(m=>`<div class="m ${m.f==="p"?"c":"p"}">${esc(m.txt)}</div>`).join("")}</div><label class="f">${t("reply")}<input class="inp" id="reply-${i}" maxlength="400"></label><button class="btn btn-main" data-provider-reply="${i}">${t("send")}</button></div></article>`).join("")||roleEmpty()}</div>`;
+ S.portalChats=chats.map(([k])=>k);
+}
+function renderAdminPortal(){
+ const db=FX.load(); const applications=db.applications.filter(a=>a.status==="pending"), disputes=db.disputes.filter(d=>d.status==="open"), livePosts=db.posts.filter(p=>p.status==="published");
+ $("#adminBody").innerHTML=`<div class="metrics">${metric(db.bookings.length,t("myB"))}${metric(applications.length,t("applicationsH"))}${metric(disputes.length,t("disputesH"))}</div><h2 class="section-title">${t("applicationsH")}</h2><div class="rolelist">${applications.map(a=>`<article class="provider"><div><h3>${esc(a.name)}</h3><p class="meta2">${esc(nm(cat(a.cat)))} · ${esc(areaName(a.area))}</p></div><div class="role-controls"><button class="btn btn-main" data-application="${a.id}:approved">${t("approve")}</button><button class="btn btn-line" data-application="${a.id}:rejected">${t("reject")}</button></div></article>`).join("")||roleEmpty()}</div><h2 class="section-title">${t("disputesH")}</h2><div class="rolelist">${disputes.map(d=>`<article class="provider"><div><h3>${esc(db.bookings.find(b=>b.id===d.booking)?.no||"Demo")}</h3><p>${esc(d.reason)}</p></div><button class="btn btn-line" data-resolve="${d.id}">${t("resolve")}</button></article>`).join("")||roleEmpty()}</div><h2 class="section-title">${t("moderation")}</h2><div class="rolelist">${livePosts.map(p=>`<article class="provider"><div><h3>${esc((p[lang]||p.en).h)}</h3><p class="meta2">${p.reports||0} reports</p></div><button class="btn btn-line" data-hide-post="${p.id}">${t("hidePost")}</button></article>`).join("")||roleEmpty()}</div><h2 class="section-title">${t("demoWorkspace")}</h2><button class="btn btn-line" data-reset-demo>${t("resetDemo")}</button>`;
+}
+function workspaceNav(root,sections){
+  const target=$(root); if(!target)return;
+  const content=target.innerHTML;
+  target.innerHTML=`<div class="workspace-layout"><aside class="workspace-side"><div class="workspace-kicker">FIX-ON / ${t("workspaceTitle")}</div><nav aria-label="Workspace sections"><button type="button" class="workspace-jump active" data-workspace-jump="${sections[0][0]}">${svg("grid",19)}<span>${t("workspaceOverview")}</span></button>${sections.slice(1).map(([id,key,ico])=>`<button type="button" class="workspace-jump" data-workspace-jump="${id}">${svg(ico,19)}<span>${esc(t(key))}</span></button>`).join("")}</nav><button class="btn btn-line back-customer" data-nav="home">${svg("home",18)} ${t("backCustomer")}</button></aside><div class="workspace-content">${content}</div></div>`;
+  const headings=target.querySelectorAll('.section-title');
+  const metric=target.querySelector('.metrics');if(metric){metric.id=sections[0][0];metric.tabIndex=-1;}
+  headings.forEach((h,i)=>{if(sections[i+1]){h.id=sections[i+1][0];h.tabIndex=-1;}});
+}
+const renderProviderBase=renderProviderPortal;
+renderProviderPortal=function(){renderProviderBase();workspaceNav("#providerBody",[["wpOverview","workspaceOverview","grid"],["wpWaiting","jobsWaiting","clock"],["wpActive","activeJobs","wrench"],["wpDone","doneJobs","check"],["wpInbox","providerInbox","doc"]]);};
+const renderAdminBase=renderAdminPortal;
+renderAdminPortal=function(){renderAdminBase();workspaceNav("#adminBody",[["waOverview","workspaceOverview","grid"],["waApplications","applicationsH","user"],["waDisputes","disputesH","flag"],["waModeration","moderation","doc"],["waSettings","demoWorkspace","shield"]]);};
+document.addEventListener("click",e=>{const b=e.target.closest('[data-workspace-jump]');if(!b)return;const target=document.getElementById(b.dataset.workspaceJump);if(!target)return;b.closest('nav').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+document.addEventListener("change",e=>{
+ if(e.target.id==="resultArea"){S.areaFilter=e.target.value;renderCat();}
+ if(e.target.id==="resultDate"){S.dateFilter=e.target.value;renderCat();}
+ if(e.target.id==="demoProviderSelect"){S.demoProvider=e.target.value;renderProviderPortal();}
+ if(e.target.id==="providerOnline"){FX.update(db=>{const p=db.providers.find(x=>x.id===S.demoProvider);p.online=e.target.checked});toast(t("demoSaved"));}
+});
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-demo-login],[data-confirm-request],[data-quick],[data-apply],[data-job],[data-provider-reply],[data-application],[data-resolve],[data-hide-post],[data-reset-demo],a[href='#demo-contact']");if(!el)return; e.preventDefault();const d=el.dataset;
+ if(el.matches("a")){toast(t("demoContact"));return;}
+ if(d.demoLogin!==undefined){demoLogin();return;}
+ if(d.confirmRequest!==undefined){closeSheet();allowSubmit=true;$("#form").requestSubmit();return;}
+ if(d.quick!==undefined){S.cat=$("#quickCat").value;S.provider=null;S.when=null;$("#when").value="";closeSheet();go("book");return;}
+ if(d.apply!==undefined){const name=$("#applyName").value.trim();if(name.length<2){$("#applyName").focus();return;}FX.update(db=>db.applications.unshift({id:FX.uid("a"),name,cat:$("#applyCat").value,area:$("#applyArea").value,status:"pending",sample:true,at:Date.now(),yrs:0}));closeSheet();toast(t("applied"));return;}
+ if(d.job){const b=FX.load().bookings.find(x=>x.id===d.job),p=FX.load().providers.find(x=>x.id===S.demoProvider);if(!b||!p|| (b.provider&&b.provider!==p.id))return;if(b.status==="pending"&&(!b.provider&&(b.cat!==p.cat||b.area!==p.area)))return;const next={pending:"accepted",accepted:"on_the_way",on_the_way:"in_progress",in_progress:"completed"}[b.status];if(!next)return; if(b.status==="pending"&&busyAt(p,b.when,b.when+72e5,b.id)){toast(t("eNotAvail"));return;}
+ const amount=next==="completed"?Number($("#amount-"+b.id)?.value):0;if(next==="completed"&&(!Number.isFinite(amount)||amount<1||amount>1e7))return;
+ FX.update(db=>{b.provider=p.id;b.status=next;b.needsConfirm=false;b.history.push({s:next,at:Date.now()});if(next==="completed"){b.amount=amount;b.method="cash";b.fee=platformFee(amount,b.cat);p.jobs++;}});renderProviderPortal();toast(t("demoSaved"));return;}
+ if(d.providerReply!==undefined){const i=+d.providerReply,k=S.portalChats[i],txt=$("#reply-"+i)?.value.trim();if(!k||!txt)return;FX.update(db=>db.chats[k].push({f:"p",txt:txt.replace(/\+?\d[\d\s-]{7,}\d/g,t("hidden")),at:Date.now()}));renderProviderPortal();return;}
+ if(d.application){const [id,st]=d.application.split(":");FX.update(db=>{const a=db.applications.find(x=>x.id===id);if(!a||a.status!=="pending")return;a.status=st;if(st==="approved"){db.providers.push({id:FX.uid("p"),name:a.name,cat:a.cat,area:a.area,phone:"",yrs:a.yrs||0,jobs:0,rating:0,status:"approved",online:false,skills:[],rates:[{n:"Demo service",p:1500,u:"fixed"}],balance:0,debt:0,trial:{},hours:{mon:[8,17],tue:[8,17],wed:[8,17],thu:[8,17],fri:[8,17],sat:[8,13]},off:[],ledger:[]});}});renderAdminPortal();return;}
+ if(d.resolve){FX.update(db=>{const a=db.disputes.find(x=>x.id===d.resolve);if(a){a.status="resolved";a.decision="Demo resolution";}});renderAdminPortal();return;}
+ if(d.hidePost){FX.update(db=>{const a=db.posts.find(x=>x.id===d.hidePost);if(a)a.status="hidden";});renderAdminPortal();renderFeedPreview();return;}
+ if(d.resetDemo!==undefined&&confirm(t("resetWarning"))){localStorage.removeItem("fixon-db-v1");location.reload();}
+});
+// Demo notice on guest booking; no real financial or identity processing.
+const oldRenderWho=renderWho;renderWho=function(){oldRenderWho();$$('[data-demo-login]').forEach(b=>{b.textContent=t(user&&user.name==="Demo Customer"?"demoSigned":"demoLogin")});};
+
+
+Object.assign(T.en,{findH:"What service do you need?",allH:"All services",popularH:"Popular services",allSub:"Explore {live} service types in Batticaloa",showAll:"View all",showLess:"Popular only",demoBanner:"Demo · Sample data only. No real requests are sent.",demoLogin:"Try demo account",compareH:"Compare services, prices and available times.",illustrationNote:"Illustrative service photo",m1:"Book a service",m2:"Quick Match",m3:"Local updates",scopeH:"Services & prices",photoNote:"Sample project descriptions only. No real work photos are available."});
+Object.assign(T.ta,{findH:"உங்களுக்கு என்ன சேவை தேவை?",allH:"அனைத்து சேவைகள்",popularH:"பிரபல சேவைகள்",allSub:"மட்டக்களப்பில் {live} வகையான சேவைகள்",showAll:"எல்லாம் பார்",showLess:"பிரபலமானவை",demoBanner:"Demo மட்டும் · உண்மையான பதிவு அனுப்பப்படாது.",demoLogin:"Demo கணக்கு",compareH:"சேவைகள், விலை மற்றும் நேரங்களை ஒப்பிடுங்கள்.",illustrationNote:"சேவைக்கான மாதிரிப் படம்",m1:"சேவை பதிவு",m2:"உடனடி உதவி",m3:"உள்ளூர் செய்திகள்",scopeH:"வேலைகளும் விலைகளும்",photoNote:"இவை மாதிரி வேலை விவரங்கள் மட்டுமே. உண்மையான படங்கள் இல்லை."});
+Object.assign(T.si,{findH:"ඔබට අවශ්‍ය සේවාව කුමක්ද?",popularH:"ජනප්‍රිය සේවා",showAll:"සියල්ල බලන්න",showLess:"ජනප්‍රිය සේවා",demoBanner:"නියැදියක් පමණි · සැබෑ ඉල්ලීම් යවන්නේ නැත.",demoLogin:"Demo ගිණුම",compareH:"සේවා, මිල සහ ලබාගත හැකි වේලාවන් සසඳන්න.",illustrationNote:"නිදර්ශන ඡායාරූපය",scopeH:"සේවා සහ මිල"});
+Object.assign(T.en,{detailsStep:"Details",confirmStep:"Review",workspaceOverview:"Overview",backCustomer:"Customer app",workspaceTitle:"Workspace"});
+Object.assign(T.ta,{detailsStep:"விபரங்கள்",confirmStep:"உறுதி",workspaceOverview:"சுருக்கம்",backCustomer:"வாடிக்கையாளர் பகுதி",workspaceTitle:"பணி நிர்வாகம்",nAll:"சேவைகள்",myB:"என் பதிவுகள்",feedH:"உள்ளூர் செய்திகள்",fAll:"அனைத்தும்",m1s:"நபரைத் தேர்வு செய்",m2s:"கோரிக்கை அனுப்பு",m3s:"குறிப்புகளும் செய்திகள்"});
+Object.assign(T.si,{detailsStep:"විස්තර",confirmStep:"තහවුරු",workspaceOverview:"සාරාංශය",backCustomer:"පාරිභෝගික යෙදුම",workspaceTitle:"වැඩබිම"});
+const taLabels={electrician:"மின் வேலை",plumber:"குழாய் வேலை",ac:"AC சேவை",cleaner:"வீடு சுத்தம்",carpenter:"தச்சு வேலை",painter:"பெயிண்ட்",mason:"மேசன் வேலை",doctor:"மருத்துவர்",landscaping:"தோட்ட வேலை","tile-layer":"டைல்ஸ் வேலை",welder:"வெல்டிங்",equipment:"கருவிகள் பழுதுபார்த்தல்"};
+CATS.forEach(c=>{if(taLabels[c.s])c.ta=taLabels[c.s];});
+
+/* ===== Start ===== */
+$("#q-date").min=dayKey(new Date());
+$("#q-date").value = "";
+$("#footPhone").textContent = "FIX-ON · Demonstration only";
+$("#install").hidden = true;
+applyLang();
+if(user){ $("#q-area").value = user.area; }
+if(!user && !guest){ guest=true; store.set("fixon-guest",true); }
+enterApp();
+</script>
+</body>
+</html>
