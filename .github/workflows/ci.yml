@@ -16,6 +16,16 @@ jobs:
       - run: pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium
       - run: python tests/smoke.py
+      - name: Shared-database connected browser test
+        run: python -m tests.connected_smoke
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: connected-browser-screenshots
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14
 
   backend:
     runs-on: ubuntu-24.04
