@@ -258,7 +258,7 @@ class Marketplace:
                 p=self.provider(db,actor["id"])
                 if b["provider_id"] not in (None,p["id"]) or b["category"]!=p["category"] or b["area"]!=p["area"]:
                     raise ApiError(403,"forbidden")
-                if NEXT.get(b["status"])!=target:
+                if target not in NEXT.values() or NEXT.get(b["status"])!=target:
                     raise ApiError(409,"invalid_transition")
                 if target=="accepted" and (b["start_ms"]<at or self.busy(db,p["id"],b["start_ms"],b["end_ms"],b["id"])):
                     raise ApiError(409,"slot_taken")
