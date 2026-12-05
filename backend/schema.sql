@@ -1,0 +1,48 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS accounts(
+ id TEXT PRIMARY KEY, role TEXT NOT NULL CHECK(role IN ('customer','provider','admin')),
+ display_name TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions(
+ token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id),
+ expires_ms INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS providers(
+ id TEXT PRIMARY KEY REFERENCES accounts(id), category TEXT NOT NULL,
+ area TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('approved','pending','rejected')),
+ online INTEGER NOT NULL DEFAULT 0, rate INTEGER NOT NULL CHECK(rate>0)
+);
+CREATE TABLE IF NOT EXISTS bookings(
+ id TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES accounts(id),
+ provider_id TEXT REFERENCES providers(id), category TEXT NOT NULL, area TEXT NOT NULL,
+ start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL CHECK(end_ms>start_ms),
+ address TEXT NOT NULL, problem TEXT NOT NULL,
+ status TEXT NOT NULL CHECK(status IN ('pending','accepted','on_the_way','in_progress','completed','cancelled')),
+ request_key TEXT NOT NULL, request_hash TEXT NOT NULL, created_ms INTEGER NOT NULL,
+ updated_ms INTEGER NOT NULL, amount INTEGER CHECK(amount>0), fee INTEGER CHECK(fee>=0),
+ rating INTEGER CHECK(rating BETWEEN 1 AND 5), UNIQUE(customer_id,request_key)
+);
+CREATE INDEX IF NOT EXISTS booking_provider_time ON bookings(provider_id,start_ms,end_ms,status);
+CREATE TABLE IF NOT EXISTS booking_events(
+ id INTEGER PRIMARY KEY, booking_id TEXT NOT NULL REFERENCES bookings(id),
+ actor_id TEXT NOT NULL REFERENCES accounts(id), status TEXT NOT NULL, at_ms INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS messages(
+ id INTEGER PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES accounts(id),
+ provider_id TEXT NOT NULL REFERENCES providers(id), sender_id TEXT NOT NULL REFERENCES accounts(id),
+ body TEXT NOT NULL, at_ms INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS applications(
+ id TEXT PRIMARY KEY, applicant_id TEXT NOT NULL REFERENCES accounts(id),
+ category TEXT NOT NULL, area TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','approved','rejected')),
+ created_ms INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS disputes(
+ id TEXT PRIMARY KEY, booking_id TEXT NOT NULL UNIQUE REFERENCES bookings(id),
+ reason TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('open','resolved')),
+ decision TEXT, created_ms INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS audit(
+ id INTEGER PRIMARY KEY, actor_id TEXT NOT NULL REFERENCES accounts(id),
+ action TEXT NOT NULL, target_id TEXT NOT NULL, at_ms INTEGER NOT NULL
+);
