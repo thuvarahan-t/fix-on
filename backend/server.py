@@ -102,6 +102,8 @@ def make_server(marketplace, port=8080):
             if method=="GET":
                 if route==["health"]:
                     return self.json_reply({"ok":True,"demo":marketplace.demo})
+                if route==["demo","accounts"]:
+                    return self.json_reply(marketplace.demo_accounts())
                 if route==["catalog"]:
                     return self.json_reply({"services":CATALOG,"areas":AREAS})
                 if route==["providers"]:
@@ -116,6 +118,8 @@ def make_server(marketplace, port=8080):
                     return self.json_reply(marketplace.list_bookings(actor))
                 if route==["me"]:
                     return self.json_reply(actor)
+                if route==["chat"]:
+                    return self.json_reply(marketplace.chat_inbox(actor))
                 if route==["admin","overview"]:
                     return self.json_reply(marketplace.admin_overview(actor))
                 if len(route)==3 and route[0]=="chat":
@@ -124,6 +128,8 @@ def make_server(marketplace, port=8080):
                 data=self.body()
                 if route==["logout"]:
                     return self.json_reply(marketplace.logout(self.token()))
+                if route==["provider","online"]:
+                    return self.json_reply(marketplace.provider_online(actor,data.get("online")))
                 if route==["bookings"]:
                     return self.json_reply(marketplace.create_booking(actor,data),201)
                 if len(route)==3 and route[0]=="bookings":

@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent
 CATALOG = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
 CATS = {c["id"]: c for c in CATALOG}
+DEMO_RATES = json.loads((ROOT / "demo_rates.json").read_text(encoding="utf-8"))
 AREAS = ("Batticaloa Town", "Kallady", "Kattankudy", "Eravur", "Arayampathy", "Valaichchenai", "Chenkalady", "Kaluwanchikudy")
 ZONE = ZoneInfo("Asia/Colombo")
 HOUR = 3600000
@@ -96,11 +97,20 @@ class Marketplace:
                 ("p2","plumber","Kallady","approved",1,1200),
                 ("p3","cleaner","Batticaloa Town","approved",1,1000),
             ])
+            for category, cat in CATS.items():
+                if category not in ("electrician","plumber","cleaner"):
+                    pid = "demo-" + category
+                    db.execute("INSERT OR IGNORE INTO accounts VALUES(?,?,?)",(pid,"provider","Demo "+cat["en"]))
+                    db.execute("INSERT OR IGNORE INTO providers VALUES(?,?,?,?,?,?)",(pid,category,"Batticaloa Town","approved",1,min(r["price"] for r in DEMO_RATES[category])))
+            for p in db.execute("SELECT id,category FROM providers WHERE status='approved'").fetchall():
+                for r in DEMO_RATES[p["category"]]:
+                    db.execute("INSERT OR IGNORE INTO provider_rates VALUES(?,?,?,?,?)",(p["id"],r["id"],r["name"],r["unit"],r["price"]))
 
     def demo_login(self, account_id):
         if not self.demo:
             raise ApiError(403, "demo_disabled")
-        if account_id not in ("customer-demo","customer-other","admin-demo","p1","p2","p3"):
+        account_id=require_text(account_id,1,80)
+        if account_id not in ("customer-demo","customer-other","admin-demo","p1","p2","p3") and not account_id.startswith("demo-"):
             raise ApiError(400, "unknown_demo_account")
         token = secrets.token_urlsafe(32)
         with self.transaction() as db:
@@ -110,6 +120,12 @@ class Marketplace:
             db.execute("DELETE FROM sessions WHERE expires_ms<=?", (self.clock(),))
             db.execute("INSERT INTO sessions VALUES(?,?,?)", (hashlib.sha256(token.encode()).hexdigest(), account_id, self.clock()+8*HOUR))
         return {"token": token, "account": dict(actor), "demo": True}
+
+    def demo_accounts(self):
+        if not self.demo:
+            raise ApiError(403,"demo_disabled")
+        with self.transaction(False) as db:
+            return [dict(r) for r in db.execute("SELECT a.id,a.role,a.display_name,p.category,p.area FROM accounts a LEFT JOIN providers p ON a.id=p.id WHERE a.role IN ('customer','admin') OR p.status='approved' ORDER BY CASE a.role WHEN 'customer' THEN 0 WHEN 'provider' THEN 1 ELSE 2 END,a.id")]
 
     def authenticate(self, token):
         if not self.demo:
@@ -167,7 +183,34 @@ class Marketplace:
             raise ApiError(400,"invalid_area")
         with self.transaction(False) as db:
             rows=db.execute("SELECT p.id,p.category,p.area,p.online,p.rate,a.display_name FROM providers p JOIN accounts a ON p.id=a.id WHERE p.status='approved' AND (? IS NULL OR p.category=?) AND (? IS NULL OR p.area=?) ORDER BY p.rate,p.id",(category,category,area,area)).fetchall()
-            return [dict(r) for r in rows]
+            result=[]
+            for row in rows:
+                item=dict(row)
+                item["rates"]=[dict(r) for r in db.execute("SELECT id,name,unit,price FROM provider_rates WHERE provider_id=? ORDER BY id",(row["id"],))]
+                stats=db.execute("SELECT COUNT(*) jobs,AVG(rating) rating FROM bookings WHERE provider_id=? AND status='completed'",(row["id"],)).fetchone()
+                item["jobs"],item["rating"]=stats["jobs"],stats["rating"]
+                if item["rates"]:
+                    item["rate"]=min(r["price"] for r in item["rates"])
+                result.append(item)
+            return result
+
+    def provider_online(self,actor,online):
+        self.role(actor,"provider")
+        if type(online) is not bool:
+            raise ApiError(400,"invalid_online")
+        with self.transaction() as db:
+            self.provider(db,actor["id"])
+            db.execute("UPDATE providers SET online=? WHERE id=?",(int(online),actor["id"]))
+        return {"online":online}
+
+    @staticmethod
+    def present_booking(db, row):
+        item=dict(row)
+        item.pop("request_hash",None)
+        item.pop("request_key",None)
+        item["scope"]=[dict(r) for r in db.execute("SELECT rate_id,name,unit,price FROM booking_scopes WHERE booking_id=? ORDER BY rate_id",(row["id"],))]
+        item["estimate"]=sum(r["price"] for r in item["scope"])
+        return item
 
     def availability(self, provider_id, day):
         try:
@@ -195,21 +238,31 @@ class Marketplace:
         start=require_int(body.get("start_ms"),0,4102444800000)
         address=require_text(body.get("address"),4,300)
         problem=require_text(body.get("problem"),6,1000)
-        normalized=[category,area,provider,start,address,problem]
+        scope=body.get("scope_ids",[])
+        if not isinstance(scope,list) or len(scope)>12 or any(not isinstance(s,str) or not 1<=len(s)<=40 for s in scope) or len(set(scope))!=len(scope) or (scope and not provider):
+            raise ApiError(400,"invalid_scope")
+        scope=sorted(scope)
+        normalized=[category,area,provider,start,address,problem,scope]
         digest=hashlib.sha256(json.dumps(normalized,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
         with self.transaction() as db:
             existing=db.execute("SELECT * FROM bookings WHERE customer_id=? AND request_key=?",(actor["id"],key)).fetchone()
             if existing:
                 if existing["request_hash"]!=digest:
                     raise ApiError(409,"idempotency_conflict")
-                return dict(existing)
+                return self.present_booking(db,existing)
             if not at+HOUR<=start<=at+180*24*HOUR:
                 raise ApiError(400,"invalid_booking_time")
             status="pending"
+            selected=[]
             if provider:
                 p=self.provider(db,provider)
                 if p["category"]!=category or p["area"]!=area:
                     raise ApiError(400,"provider_scope_mismatch")
+                for rate_id in scope:
+                    r=db.execute("SELECT * FROM provider_rates WHERE provider_id=? AND id=?",(provider,rate_id)).fetchone()
+                    if not r:
+                        raise ApiError(400,"invalid_scope")
+                    selected.append(r)
                 if self.busy(db,provider,start,start+2*HOUR):
                     raise ApiError(409,"slot_taken")
                 if working_slot(start):
@@ -220,8 +273,10 @@ class Marketplace:
                         raise ApiError(409,"slot_unavailable")
             booking_id=uid()
             db.execute("INSERT INTO bookings(id,customer_id,provider_id,category,area,start_ms,end_ms,address,problem,status,request_key,request_hash,created_ms,updated_ms) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",(booking_id,actor["id"],provider,category,area,start,start+2*HOUR,address,problem,status,key,digest,at,at))
+            for r in selected:
+                db.execute("INSERT INTO booking_scopes VALUES(?,?,?,?,?)",(booking_id,r["id"],r["name"],r["unit"],r["price"]))
             self.event(db,booking_id,actor,status,at)
-            return dict(self.booking(db,booking_id))
+            return self.present_booking(db,self.booking(db,booking_id))
 
     def list_bookings(self, actor):
         with self.transaction(False) as db:
@@ -235,8 +290,7 @@ class Marketplace:
                 rows=db.execute("SELECT * FROM bookings ORDER BY created_ms DESC").fetchall()
             result=[]
             for row in rows:
-                item=dict(row)
-                item.pop("request_hash",None)
+                item=self.present_booking(db,row)
                 if actor["role"]=="provider" and row["status"]=="pending":
                     item.pop("address",None)
                     item.pop("customer_id",None)
@@ -268,7 +322,7 @@ class Marketplace:
                 else:
                     db.execute("UPDATE bookings SET provider_id=?,status=?,updated_ms=? WHERE id=?",(p["id"],target,at,booking_id))
             self.event(db,booking_id,actor,target,at)
-            return dict(self.booking(db,booking_id))
+            return self.present_booking(db,self.booking(db,booking_id))
 
     def rate(self, actor, booking_id, stars):
         self.role(actor,"customer")
@@ -280,7 +334,7 @@ class Marketplace:
             if b["status"]!="completed" or b["rating"] is not None:
                 raise ApiError(409,"rating_unavailable")
             db.execute("UPDATE bookings SET rating=? WHERE id=?",(stars,booking_id))
-            return dict(self.booking(db,booking_id))
+            return self.present_booking(db,self.booking(db,booking_id))
 
     def chat(self, actor, customer_id, provider_id, message=None):
         self.role(actor,"customer","provider")
@@ -298,6 +352,13 @@ class Marketplace:
                 body=re.sub(r"\+?\d[\d\s-]{7,}\d","[number hidden]",body)
                 db.execute("INSERT INTO messages(customer_id,provider_id,sender_id,body,at_ms) VALUES(?,?,?,?,?)",(customer_id,provider_id,actor["id"],body,self.clock()))
             return [dict(r) for r in db.execute("SELECT id,sender_id,body,at_ms FROM messages WHERE customer_id=? AND provider_id=? ORDER BY id",(customer_id,provider_id))]
+
+    def chat_inbox(self,actor):
+        self.role(actor,"customer","provider")
+        field="customer_id" if actor["role"]=="customer" else "provider_id"
+        with self.transaction(False) as db:
+            rows=db.execute("SELECT m.customer_id,m.provider_id,MAX(m.at_ms) last_ms,c.display_name customer_name,p.display_name provider_name FROM messages m JOIN accounts c ON c.id=m.customer_id JOIN accounts p ON p.id=m.provider_id WHERE m."+field+"=? GROUP BY m.customer_id,m.provider_id ORDER BY last_ms DESC",(actor["id"],)).fetchall()
+            return [dict(r) for r in rows]
 
     def apply(self, actor, category, area):
         self.role(actor,"customer")
@@ -319,10 +380,19 @@ class Marketplace:
                 raise ApiError(404,"application_not_found")
             if app["status"]!="pending":
                 raise ApiError(409,"application_reviewed")
-            # Approval is a demo review outcome only; never elevates a session or verifies identity.
+            # In the local fictional demo, approval creates a separate provider account.
+            # It never elevates the applicant's existing customer session or verifies identity.
             db.execute("UPDATE applications SET status=? WHERE id=?",(decision,app_id))
+            result={"id":app_id,"status":decision}
+            if decision=="approved" and self.demo:
+                pid="demo-app-"+app_id
+                db.execute("INSERT INTO accounts VALUES(?,?,?)",(pid,"provider","Demo applicant "+app_id[:6]))
+                rates=DEMO_RATES[app["category"]]
+                db.execute("INSERT INTO providers VALUES(?,?,?,?,?,?)",(pid,app["category"],app["area"],"approved",0,min(r["price"] for r in rates)))
+                db.executemany("INSERT INTO provider_rates VALUES(?,?,?,?,?)",[(pid,r["id"],r["name"],r["unit"],r["price"]) for r in rates])
+                result["provider_id"]=pid
             self.audit(db,actor,"application_"+decision,app_id,self.clock())
-            return {"id":app_id,"status":decision}
+            return result
 
     def dispute(self, actor, booking_id, reason):
         self.role(actor,"customer")

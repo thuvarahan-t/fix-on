@@ -46,3 +46,14 @@ CREATE TABLE IF NOT EXISTS audit(
  id INTEGER PRIMARY KEY, actor_id TEXT NOT NULL REFERENCES accounts(id),
  action TEXT NOT NULL, target_id TEXT NOT NULL, at_ms INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS provider_rates(
+ provider_id TEXT NOT NULL REFERENCES providers(id), id TEXT NOT NULL,
+ name TEXT NOT NULL, unit TEXT NOT NULL CHECK(unit IN ('fixed','hour','day','point')),
+ price INTEGER NOT NULL CHECK(price>0), PRIMARY KEY(provider_id,id)
+);
+CREATE TABLE IF NOT EXISTS booking_scopes(
+ booking_id TEXT NOT NULL REFERENCES bookings(id), rate_id TEXT NOT NULL,
+ name TEXT NOT NULL, unit TEXT NOT NULL, price INTEGER NOT NULL CHECK(price>0),
+ PRIMARY KEY(booking_id,rate_id)
+);
