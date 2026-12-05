@@ -1,0 +1,22 @@
+name: Demo capture source
+on:
+  push:
+    branches: [docs/demo-video]
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4d8da18a7cd2c641a5a5dd1d8f72f7914dc1306c
+          persist-credentials: false
+      - name: Archive exact tested release
+        run: git archive --format=zip --output=fixon-demo-source.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixon-demo-source
+          path: fixon-demo-source.zip
+          retention-days: 7
