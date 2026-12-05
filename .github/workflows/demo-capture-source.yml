@@ -1,22 +1,27 @@
-name: Demo capture source
+name: Demo walkthrough capture
 on:
   push:
     branches: [docs/demo-video]
 permissions:
   contents: read
 jobs:
-  archive:
+  capture:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4d8da18a7cd2c641a5a5dd1d8f72f7914dc1306c
           persist-credentials: false
-      - name: Archive exact tested release
-        run: git archive --format=zip --output=fixon-demo-source.zip HEAD
-      - uses: actions/upload-artifact@v4
+      - uses: actions/setup-python@v5
         with:
-          name: fixon-demo-source
-          path: fixon-demo-source.zip
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m tests.capture_walkthrough
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fixon-walkthrough-captures
+          path: walkthrough/
+          if-no-files-found: error
           retention-days: 7
