@@ -499,7 +499,7 @@ class Marketplace:
     def customer_applications(self,actor):
         self.role(actor,"customer")
         with self.transaction(False) as db:
-            return [dict(r) for r in db.execute("SELECT a.id,a.category,a.area,a.status,a.created_ms,l.provider_id,r.reason review_reason FROM applications a LEFT JOIN application_providers l ON a.id=l.application_id LEFT JOIN application_reviews r ON a.id=r.application_id WHERE applicant_id=? ORDER BY created_ms DESC,rowid DESC",(actor["id"],))]
+            return [dict(r) for r in db.execute("SELECT a.id,a.category,a.area,a.status,a.created_ms,l.provider_id,r.reason review_reason FROM applications a LEFT JOIN application_providers l ON a.id=l.application_id LEFT JOIN application_reviews r ON a.id=r.application_id WHERE a.applicant_id=? ORDER BY a.created_ms DESC,a.rowid DESC",(actor["id"],))]
 
     def cancel_with_reason(self,actor,booking_id,reason):
         reason=require_text(reason,3,300)
