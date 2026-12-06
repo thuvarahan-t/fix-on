@@ -327,15 +327,15 @@ class Marketplace:
     def list_bookings(self, actor):
         with self.transaction(False) as db:
             if actor["role"]=="customer":
-                rows=db.execute("SELECT * FROM bookings WHERE customer_id=? ORDER BY created_ms DESC",(actor["id"],)).fetchall()
+                rows=db.execute("SELECT * FROM bookings WHERE customer_id=? ORDER BY created_ms DESC,rowid DESC",(actor["id"],)).fetchall()
             elif actor["role"]=="provider":
                 p=self.provider(db,actor["id"])
-                rows=db.execute("SELECT * FROM bookings WHERE provider_id=? OR (provider_id IS NULL AND status='pending' AND category=? AND area=?) ORDER BY created_ms DESC",(p["id"],p["category"],p["area"])).fetchall()
+                rows=db.execute("SELECT * FROM bookings WHERE provider_id=? OR (provider_id IS NULL AND status='pending' AND category=? AND area=?) ORDER BY created_ms DESC,rowid DESC",(p["id"],p["category"],p["area"])).fetchall()
                 if not p["online"]:
                     rows=[r for r in rows if r["provider_id"]==p["id"]]
             else:
                 self.role(actor,"admin")
-                rows=db.execute("SELECT * FROM bookings ORDER BY created_ms DESC").fetchall()
+                rows=db.execute("SELECT * FROM bookings ORDER BY created_ms DESC,rowid DESC").fetchall()
             result=[]
             for row in rows:
                 item=self.present_booking(db,row)
@@ -489,9 +489,9 @@ class Marketplace:
         self.role(actor,"admin")
         with self.transaction(False) as db:
             result={table:[dict(r) for r in db.execute("SELECT * FROM "+table+" ORDER BY "+order+" DESC")] for table,order in (("applications","created_ms"),("disputes","created_ms"),("audit","id"))}
-            result["applications"]=[dict(r) for r in db.execute("SELECT a.*,l.provider_id,r.reason review_reason FROM applications a LEFT JOIN application_providers l ON a.id=l.application_id LEFT JOIN application_reviews r ON a.id=r.application_id ORDER BY a.created_ms DESC")]
+            result["applications"]=[dict(r) for r in db.execute("SELECT a.*,l.provider_id,r.reason review_reason FROM applications a LEFT JOIN application_providers l ON a.id=l.application_id LEFT JOIN application_reviews r ON a.id=r.application_id ORDER BY a.created_ms DESC,a.rowid DESC")]
             result["providers"]=[dict(r) for r in db.execute("SELECT p.*,a.display_name FROM providers p JOIN accounts a ON a.id=p.id ORDER BY p.status,p.category,p.id")]
-            result["bookings"]=[self.present_booking(db,r) for r in db.execute("SELECT * FROM bookings ORDER BY created_ms DESC")]
+            result["bookings"]=[self.present_booking(db,r) for r in db.execute("SELECT * FROM bookings ORDER BY created_ms DESC,rowid DESC")]
             result["posts"]=self.feed_rows(db,True)
             result["customers"]=[dict(r) for r in db.execute("SELECT id,display_name FROM accounts WHERE role='customer' ORDER BY id")]
             return result
@@ -499,7 +499,7 @@ class Marketplace:
     def customer_applications(self,actor):
         self.role(actor,"customer")
         with self.transaction(False) as db:
-            return [dict(r) for r in db.execute("SELECT a.id,a.category,a.area,a.status,a.created_ms,l.provider_id,r.reason review_reason FROM applications a LEFT JOIN application_providers l ON a.id=l.application_id LEFT JOIN application_reviews r ON a.id=r.application_id WHERE applicant_id=? ORDER BY created_ms DESC",(actor["id"],))]
+            return [dict(r) for r in db.execute("SELECT a.id,a.category,a.area,a.status,a.created_ms,l.provider_id,r.reason review_reason FROM applications a LEFT JOIN application_providers l ON a.id=l.application_id LEFT JOIN application_reviews r ON a.id=r.application_id WHERE applicant_id=? ORDER BY created_ms DESC,rowid DESC",(actor["id"],))]
 
     def cancel_with_reason(self,actor,booking_id,reason):
         reason=require_text(reason,3,300)
@@ -631,7 +631,7 @@ class Marketplace:
         rows=[dict(r) for r in db.execute(query+" ORDER BY p.created_ms DESC,p.id")]
         if admin:
             for p in rows:
-                p["report_details"]=[dict(r) for r in db.execute("SELECT reason,created_ms FROM feed_reports WHERE post_id=? ORDER BY created_ms DESC",(p["id"],))]
+                p["report_details"]=[dict(r) for r in db.execute("SELECT reason,created_ms FROM feed_reports WHERE post_id=? ORDER BY created_ms DESC,rowid DESC",(p["id"],))]
         return rows
 
     def public_feed(self):
