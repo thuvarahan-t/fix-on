@@ -103,9 +103,17 @@ class Marketplace:
                     pid = "demo-" + category
                     db.execute("INSERT OR IGNORE INTO accounts VALUES(?,?,?)",(pid,"provider","Demo "+cat["en"]))
                     db.execute("INSERT OR IGNORE INTO providers VALUES(?,?,?,?,?,?)",(pid,category,"Batticaloa Town","approved",1,min(r["price"] for r in DEMO_RATES[category])))
+            # Distinct fictional alternatives enable meaningful area/price comparison.
+            for index,(category,cat) in enumerate(CATS.items()):
+                pid="demo-alt-"+category
+                other_area="Kattankudy" if category=="electrician" else "Batticaloa Town" if category=="plumber" else AREAS[1+index%(len(AREAS)-1)]
+                db.execute("INSERT OR IGNORE INTO accounts VALUES(?,?,?)",(pid,"provider","Demo "+cat["en"]+" B"))
+                db.execute("INSERT OR IGNORE INTO providers VALUES(?,?,?,?,?,?)",(pid,category,other_area,"approved",1,1000))
             for p in db.execute("SELECT id,category FROM providers WHERE status='approved'").fetchall():
                 for r in DEMO_RATES[p["category"]]:
-                    db.execute("INSERT OR IGNORE INTO provider_rates VALUES(?,?,?,?,?)",(p["id"],r["id"],r["name"],r["unit"],r["price"]))
+                    price=max(1,(r["price"]*9//100)*10) if p["id"].startswith("demo-alt-") else r["price"]
+                    db.execute("INSERT OR IGNORE INTO provider_rates VALUES(?,?,?,?,?)",(p["id"],r["id"],r["name"],r["unit"],price))
+                db.execute("UPDATE providers SET rate=(SELECT MIN(price) FROM provider_rates WHERE provider_id=?) WHERE id=?",(p["id"],p["id"]))
             db.executemany("INSERT OR IGNORE INTO feed_posts VALUES(?,?,?,?,?,?)",[
                 ("demo-post-1","tip","Plan home maintenance","Sample tip: describe the job and agree its scope and estimate before booking.","published",self.clock()),
                 ("demo-post-2","news","Welcome to the FIX-ON demo","Explore fictional local services and the three separate portals. No real booking is sent.","published",self.clock()-1000)
