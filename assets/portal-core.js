@@ -27,7 +27,7 @@ const select=(name,opts,attrs="")=>`<select class="input" name="${esc(name)}" ${
 const row=(label,value)=>`<div class="kv-row"><span>${esc(label)}</span><b>${esc(value??"—")}</b></div>`;
 const metric=(label,value,i,go="")=>`<${go?"button type=\"button\"":"div"} class="metric"${go?` data-go="${esc(go)}"`:""}>${icon(i)}<strong>${esc(value)}</strong><span>${esc(label)}</span></${go?"button":"div"}>`;
 const sectionHead=(title,action="",subtitle="")=>`<div class="section-head"><div><h2>${esc(title)}</h2>${subtitle?`<p>${esc(subtitle)}</p>`:""}</div>${action}</div>`;
-const table=(headers,rows)=>`<div class="table-wrap" tabindex="0"><table class="data-table"><thead><tr>${headers.map(h=>`<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const table=(headers,rows)=>`<div class="table-wrap"><table class="data-table" role="table"><thead role="rowgroup"><tr role="row">${headers.map(h=>`<th scope="col" role="columnheader">${esc(h)}</th>`).join("")}</tr></thead><tbody role="rowgroup">${rows.map(r=>`<tr role="row">${r.map((x,n)=>`<td role="cell"><span class="cell-label" aria-hidden="true">${esc(headers[n])}</span><div class="cell-value">${x}</div></td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 const endpoint=(...parts)=>"/api/"+parts.map(encodeURIComponent).join("/");
 function loadLanguage(){try{const l=localStorage.getItem("fixon-portal-lang");return translations[l]?l:"en"}catch{return"en"}}
 function persistLanguage(lang){try{localStorage.setItem("fixon-portal-lang",lang)}catch{}}
@@ -83,14 +83,17 @@ function createPortal(role,config){
  function routeButton(r,style="side"){
    const [id,key,i]=r;
    const selected=state.view===id||(config.activeRoute?.(state.view)===id);
-   return `<button type="button" data-go="${esc(id)}" aria-current="${selected?"page":"false"}">${style==="header"?"":icon(i)}<span>${esc(t(key))}</span></button>`
+   return `<button type="button" data-go="${esc(id)}" aria-label="${esc(t(key))}" aria-current="${selected?"page":"false"}">${style==="header"?"":icon(i)}<span>${esc(t(style==="mobile"&&["bookings","activeJobs","allBookings","requests","applications","overview","messages","feed"].includes(key)?`${key}Nav`:key))}</span></button>`
  }
  function shell(){
    document.documentElement.lang=state.lang;const skip=$(".skip");if(skip)skip.textContent=t("skipContent");document.title=`FIX-ON · ${t(roleKey[role])}`;
    $("#portalHeader").innerHTML=`<div class="header-inner">${logo()}<span class="role-name">${esc(t(roleKey[role]))}</span>${role==="customer"?`<nav class="header-nav" aria-label="${esc(t("navMenu"))}">${config.routes.map(r=>routeButton(r,"header")).join("")}</nav>`:""}<div class="header-actions"><a class="hub-link" href="portals.html">${esc(t("switchPortal"))}</a>${languages(state.lang)}<button class="icon-button" type="button" data-action="account" aria-label="${esc(t("account"))}">${icon("user")}</button></div></div>`;
    $("#demoNotice").textContent=t("demoNotice");
    $("#portalNav").innerHTML=role==="customer"?"":`<div class="side-caption">${esc(t(roleKey[role]))}</div><nav class="side-nav">${config.routes.map(r=>routeButton(r)).join("")}</nav><div class="side-account"><small>${esc(t("signedAs"))}</small><b>${esc(name(state.accounts.find(a=>a.id===state.actor?.id)||state.actor))}</b>${state.actor?btn(t("signOut"),{action:"logout"},"outline small","logout"):btn(t("logIn"),{action:"account"},"primary small","user")}<a class="small-text muted" href="portals.html">${esc(t("switchPortal"))}</a></div>`;
-   $("#mobileNav").innerHTML=role==="customer"?config.routes.filter(r=>!config.mobile||config.mobile.includes(r[0])).map(r=>routeButton(r,"mobile")).join(""):`<label class="mobile-picker">${icon("list")}<span>${esc(t(roleKey[role]))}</span><select class="input" data-mobile-route aria-label="${esc(t("navMenu"))}">${selectOptions(config.routes,state.view,r=>r[0],r=>t(r[1]))}</select></label><button type="button" data-action="account" style="flex:0 0 54px" aria-label="${esc(t("account"))}">${icon("user")}</button>`;
+   const mobilePrimary=role==="provider"?["overview","requests","active"]:["overview","applications","bookings"];
+   const primary=config.routes.filter(r=>mobilePrimary.includes(r[0]));
+   const moreRoutes=config.routes.filter(r=>!mobilePrimary.includes(r[0]));
+   $("#mobileNav").innerHTML=role==="customer"?config.routes.filter(r=>!config.mobile||config.mobile.includes(r[0])).map(r=>routeButton(r,"mobile")).join(""):`${primary.map(r=>routeButton(r,"mobile")).join("")}<label class="mobile-more ${moreRoutes.some(r=>r[0]===state.view)?"current":""}">${icon("list")}<span>${esc(t("morePages"))}</span><select data-mobile-route aria-label="${esc(t("morePages"))}"><option value="">${esc(t("morePages"))}</option>${selectOptions(moreRoutes,state.view,r=>r[0],r=>t(r[1]))}</select></label>`;
    $("#portalFooter").innerHTML=`<div class="footer-inner"><b>FIX-ON · Batticaloa</b><span>${esc(t("footer"))}</span><a href="portals.html">${esc(t("switchPortal"))}</a></div>`;
  }
  function formsSnapshot(){return $$("form[data-form]",$("#main")).map(form=>({key:`${form.dataset.form}/${form.dataset.id||""}`,values:$$("input[name],textarea[name],select[name]",form).map(e=>({name:e.name,type:e.type,value:e.value,checked:e.checked}))}))}
@@ -190,7 +193,7 @@ function createPortal(role,config){
  });
  document.addEventListener("change",e=>{
    if(!state.ready||state.busy)return;
-   if(e.target.hasAttribute("data-mobile-route")){act(()=>go(e.target.value));return}
+   if(e.target.hasAttribute("data-mobile-route")){if(e.target.value)act(()=>go(e.target.value));return}
    if(config.change)config.change(ctx,e)
  });
  document.addEventListener("input",e=>{if(state.ready&&!state.busy)config.input?.(ctx,e)});
@@ -202,7 +205,7 @@ function createPortal(role,config){
      state.services=cat.services;state.areas=cat.areas;await accounts();
      try{const token=sessionStorage.getItem(tokenKey);if(token){const actor=await api("/api/me",undefined,token);if(actor.role===role){state.actor=actor;state.token=token}else setToken(null)}}catch{setToken(null)}
      state.ready=true;await go(location.hash.slice(1)||config.home,{push:false,focus:false})
-   }catch(e){$("#main").innerHTML=empty(`${t("error")} (${e.message})`,"flag");shell()}
+   }catch(e){$("#main").innerHTML=empty(t(errorKeys[e.message]||"networkProblem"),"flag");shell()}
  }
  ctx.start=start;return ctx
 }

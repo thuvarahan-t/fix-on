@@ -59,7 +59,7 @@ const selectedRates=()=>model.draft?.provider?.rates.filter(r=>model.draft.scope
 const estimate=()=>selectedRates().reduce((s,r)=>s+r.price,0);
 function summary(ctx){
  const d=model.draft,t=ctx.t;
- return `<aside class="panel booking-summary">${photo(d.category)}<div><h2>${esc(ctx.label(d.category))}</h2><p class="muted">${esc(d.provider?.display_name||t("openRequest"))}</p></div>${row(t("area"),ctx.area(d.area))}${row(t("date"),d.date)}<div id="selectedSummary" class="price-list">${selectedRates().map(r=>row(ctx.localized(r.name),money(r.price))).join("")||`<p class="muted small-text">${esc(t("noScope"))}</p>`}</div><div class="summary-total"><span>${esc(t("estimate"))}</span><b id="estimateTotal">${money(estimate())}</b></div><p class="small-text muted">${esc(t("estimateNote"))}</p></aside>`;
+ return `<aside class="panel booking-summary">${photo(d.category)}<div><h2>${esc(ctx.label(d.category))}</h2><p class="muted">${esc(d.provider?.display_name||t("openRequest"))}</p></div>${row(t("area"),ctx.area(d.area))}${row(t("date"),d.date)}<details class="booking-cost-breakdown" ${matchMedia("(min-width:801px)").matches?"open":""}><summary>${esc(t("reviewScope"))}</summary><div id="selectedSummary" class="price-list">${selectedRates().map(r=>row(ctx.localized(r.name),money(r.price))).join("")||`<p class="muted small-text">${esc(t("noScope"))}</p>`}</div></details><div class="summary-total"><span>${esc(t("estimate"))}</span><b id="estimateTotal">${money(estimate())}</b></div><p class="small-text muted">${esc(t("estimateNote"))}</p></aside>`;
 }
 function renderBooking(ctx){
  const t=ctx.t,d=model.draft;
