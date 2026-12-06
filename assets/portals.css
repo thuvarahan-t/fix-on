@@ -73,3 +73,19 @@ body[data-role=customer] .header-nav button{white-space:normal;min-width:0;overf
 .section-head>div{min-width:0;overflow-wrap:anywhere}
 .section-head>.btn{flex:0 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:520px){.section-head{gap:8px}.section-head h2{overflow-wrap:anywhere}}
+
+/* V4 identity: a forward F and completion tick. */
+.brand-mark{background:transparent;width:44px;height:44px;border-radius:12px;overflow:hidden;flex:none}
+.brand-mark svg{display:block;width:100%;height:100%}
+.brand-copy b{font-size:23px;letter-spacing:-.065em;font-weight:800;line-height:1.1}
+.brand-copy small{font-size:8.5px;letter-spacing:.13em;margin-top:3px}
+.brand-intro .brand-mark{animation:fixon-mark-in .44s cubic-bezier(.2,.75,.3,1) both}
+.brand-intro .brand-stem{animation:fixon-stem-in .36s .08s ease-out both;transform-origin:center}
+.brand-intro .brand-connect{stroke-dasharray:24;stroke-dashoffset:0;animation:fixon-link-in .36s .22s ease-out both}
+.brand-intro .brand-copy{animation:fixon-copy-in .38s .12s ease-out both}
+@keyframes fixon-mark-in{from{opacity:0;transform:translateY(3px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes fixon-stem-in{from{opacity:0;transform:translateX(-2px)}to{opacity:1;transform:none}}
+@keyframes fixon-link-in{from{stroke-dashoffset:24;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+@keyframes fixon-copy-in{from{opacity:0;transform:translateX(-3px)}to{opacity:1;transform:none}}
+@media(max-width:800px){.brand-mark{width:38px;height:38px}.brand-copy b{font-size:20px}.brand-copy small{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.brand-intro .brand-mark,.brand-intro .brand-stem,.brand-intro .brand-connect,.brand-intro .brand-copy{animation:none!important;opacity:1;transform:none;stroke-dashoffset:0}}

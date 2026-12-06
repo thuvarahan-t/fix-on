@@ -31,7 +31,8 @@ const table=(headers,rows)=>`<div class="table-wrap" tabindex="0"><table class="
 const endpoint=(...parts)=>"/api/"+parts.map(encodeURIComponent).join("/");
 function loadLanguage(){try{const l=localStorage.getItem("fixon-portal-lang");return translations[l]?l:"en"}catch{return"en"}}
 function persistLanguage(lang){try{localStorage.setItem("fixon-portal-lang",lang)}catch{}}
-function logo(){return `<a class="brand" href="portals.html" aria-label="FIX-ON"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 24V8h17M7 15h12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="m18 24 3-5 4 2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-copy"><b>FIX-ON</b><small>BATTICALOA</small></span></a>`}
+let brandIntroduced=false;
+function logo(){const motion=brandIntroduced?"":" brand-intro";brandIntroduced=true;return `<a class="brand${motion}" href="portals.html" aria-label="FIX-ON"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" focusable="false"><rect width="48" height="48" rx="12" fill="#FFD43B"/><path class="brand-stem" fill="#202222" d="M12 12h24l-5 7H20v5h9l-5 7h-4v5h-8z"/><path class="brand-connect" fill="none" stroke="#202222" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" d="m26 34 4.5 4.5L40 27"/></svg></span><span class="brand-copy"><b>FIX-ON</b><small>BATTICALOA</small></span></a>`}
 function languages(lang){return `<div class="language" role="group" aria-label="Language">${[["en","EN"],["ta","தமிழ்"],["si","සිං"]].map(([l,name])=>`<button type="button" data-language="${l}" aria-label="${l==="en"?"English":l==="ta"?"Tamil":"Sinhala"}" aria-pressed="${l===lang}">${name}</button>`).join("")}</div>`}
 const roleKey={customer:"customerPortal",provider:"workerPortal",admin:"adminPortal"};
 function initHub(){
