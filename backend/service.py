@@ -7,7 +7,7 @@ import sqlite3
 import time
 import uuid
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -234,9 +234,13 @@ class Marketplace:
         with self.transaction(False) as db:
             self.provider(db,provider_id)
             result=[]
-            for h in range(8,16,2):
-                start=int(datetime(date.year,date.month,date.day,h,tzinfo=ZONE).timestamp()*1000)
-                if start>=self.clock()+HOUR and working_slot(start) and not self.busy(db,provider_id,start,start+2*HOUR):
+            start_min,end_min=self.window(db,provider_id,date.weekday())
+            if start_min<0 or db.execute("SELECT 1 FROM provider_days_off WHERE provider_id=? AND day=?",(provider_id,date.isoformat())).fetchone():
+                return result
+            midnight=int(datetime(date.year,date.month,date.day,tzinfo=ZONE).timestamp()*1000)
+            for minute in range(start_min,end_min-119,120):
+                start=midnight+minute*60000
+                if self.clock()+HOUR<=start<=self.clock()+180*24*HOUR and not self.busy(db,provider_id,start,start+2*HOUR):
                     result.append({"start_ms":start,"end_ms":start+2*HOUR})
             return result
 
@@ -279,7 +283,7 @@ class Marketplace:
                     selected.append(r)
                 if self.busy(db,provider,start,start+2*HOUR):
                     raise ApiError(409,"slot_taken")
-                if working_slot(start):
+                if self.scheduled(db,provider,start,start+2*HOUR):
                     status="accepted"
                 else:
                     days=(datetime.fromtimestamp(start/1000,ZONE).date()-datetime.fromtimestamp(at/1000,ZONE).date()).days
@@ -299,6 +303,8 @@ class Marketplace:
             elif actor["role"]=="provider":
                 p=self.provider(db,actor["id"])
                 rows=db.execute("SELECT * FROM bookings WHERE provider_id=? OR (provider_id IS NULL AND status='pending' AND category=? AND area=?) ORDER BY created_ms DESC",(p["id"],p["category"],p["area"])).fetchall()
+                if not p["online"]:
+                    rows=[r for r in rows if r["provider_id"]==p["id"]]
             else:
                 self.role(actor,"admin")
                 rows=db.execute("SELECT * FROM bookings ORDER BY created_ms DESC").fetchall()
@@ -329,8 +335,15 @@ class Marketplace:
                     raise ApiError(403,"forbidden")
                 if target not in NEXT.values() or NEXT.get(b["status"])!=target:
                     raise ApiError(409,"invalid_transition")
-                if target=="accepted" and (b["start_ms"]<at or self.busy(db,p["id"],b["start_ms"],b["end_ms"],b["id"])):
-                    raise ApiError(409,"slot_taken")
+                if target=="accepted":
+                    if b["start_ms"]<at or self.busy(db,p["id"],b["start_ms"],b["end_ms"],b["id"]):
+                        raise ApiError(409,"slot_taken")
+                    if b["provider_id"] is None and not p["online"]:
+                        raise ApiError(409,"provider_offline")
+                    if not self.scheduled(db,p["id"],b["start_ms"],b["end_ms"]):
+                        days=(datetime.fromtimestamp(b["start_ms"]/1000,ZONE).date()-datetime.fromtimestamp(at/1000,ZONE).date()).days
+                        if days<4 and b["provider_id"] is None:
+                            raise ApiError(409,"slot_unavailable")
                 if target=="completed":
                     amount=require_int(amount,1,10000000)
                     db.execute("UPDATE bookings SET provider_id=?,status=?,updated_ms=?,amount=?,fee=? WHERE id=?",(p["id"],target,at,amount,fee_for(amount,b["category"]),booking_id))
@@ -461,3 +474,107 @@ class Marketplace:
             if actor["role"]=="admin":
                 self.audit(db,actor,"cancel_booking",booking_id,at)
             return self.present_booking(db,self.booking(db,booking_id))
+
+    @staticmethod
+    def window(db,provider_id,weekday):
+        r=db.execute("SELECT start_min,end_min FROM provider_hours WHERE provider_id=? AND weekday=?",(provider_id,weekday)).fetchone()
+        if r:
+            return r["start_min"],r["end_min"]
+        return (-1,-1) if weekday==6 else (480,780 if weekday==5 else 1020)
+
+    def scheduled(self,db,provider_id,start,end):
+        a,b=datetime.fromtimestamp(start/1000,ZONE),datetime.fromtimestamp(end/1000,ZONE)
+        if a.date()!=b.date() or db.execute("SELECT 1 FROM provider_days_off WHERE provider_id=? AND day=?",(provider_id,a.date().isoformat())).fetchone():
+            return False
+        lo,hi=self.window(db,provider_id,a.weekday())
+        return lo>=0 and a.hour*60+a.minute+a.second/60>=lo and b.hour*60+b.minute+b.second/60<=hi
+
+    def worker_profile(self,actor):
+        self.role(actor,"provider")
+        with self.transaction(False) as db:
+            p=dict(self.provider(db,actor["id"]))
+            p["hours"]=[{"weekday":d,"start_min":self.window(db,p["id"],d)[0],"end_min":self.window(db,p["id"],d)[1]} for d in range(7)]
+            p["days_off"]=[r["day"] for r in db.execute("SELECT day FROM provider_days_off WHERE provider_id=? ORDER BY day",(p["id"],))]
+            p["rates"]=[dict(r) for r in db.execute("SELECT id,name,unit,price FROM provider_rates WHERE provider_id=? ORDER BY id",(p["id"],))]
+            p["earnings"]=[dict(r) for r in db.execute("SELECT id,updated_ms,amount,fee,amount-fee net FROM bookings WHERE provider_id=? AND status='completed' ORDER BY updated_ms DESC",(p["id"],))]
+            return p
+
+    def worker_schedule(self,actor,body):
+        self.role(actor,"provider")
+        hours,days=body.get("hours"),body.get("days_off",[])
+        if not isinstance(hours,list) or len(hours)!=7 or not isinstance(days,list) or len(days)>60:
+            raise ApiError(400,"invalid_schedule")
+        parsed={}
+        for r in hours:
+            if not isinstance(r,dict):
+                raise ApiError(400,"invalid_schedule")
+            day=require_int(r.get("weekday"),0,6)
+            a,b=r.get("start_min"),r.get("end_min")
+            if day in parsed or type(a) is not int or type(b) is not int or not ((a,b)==(-1,-1) or 0<=a<b<=1439 and b-a>=120 and a%30==0 and b%30==0):
+                raise ApiError(400,"invalid_schedule")
+            parsed[day]=(a,b)
+        clean=set()
+        today=datetime.fromtimestamp(self.clock()/1000,ZONE).date()
+        for day in days:
+            try:
+                if not isinstance(day,str) or datetime.strptime(day,"%Y-%m-%d").date().isoformat()!=day:
+                    raise ValueError()
+                value=datetime.strptime(day,"%Y-%m-%d").date()
+                if not today<=value<=today+timedelta(days=180):
+                    raise ValueError()
+            except (ValueError,TypeError):
+                raise ApiError(400,"invalid_day_off")
+            clean.add(day)
+        with self.transaction() as db:
+            p=self.provider(db,actor["id"])
+            for job in db.execute("SELECT start_ms,end_ms FROM bookings WHERE provider_id=? AND status IN ('pending','accepted','on_the_way','in_progress') AND end_ms>?",(p["id"],self.clock())):
+                start,end=job["start_ms"],job["end_ms"]
+                if not self.scheduled(db,p["id"],start,end):
+                    continue
+                a,b=datetime.fromtimestamp(start/1000,ZONE),datetime.fromtimestamp(end/1000,ZONE)
+                lo,hi=parsed[a.weekday()]
+                if a.date().isoformat() in clean or lo<0 or a.hour*60+a.minute<lo or b.hour*60+b.minute>hi or a.date()!=b.date():
+                    raise ApiError(409,"schedule_conflicts_with_booking")
+            db.execute("DELETE FROM provider_hours WHERE provider_id=?",(p["id"],))
+            db.executemany("INSERT INTO provider_hours VALUES(?,?,?,?)",[(p["id"],d,*v) for d,v in parsed.items()])
+            db.execute("DELETE FROM provider_days_off WHERE provider_id=?",(p["id"],))
+            db.executemany("INSERT INTO provider_days_off VALUES(?,?)",[(p["id"],d) for d in clean])
+        return self.worker_profile(actor)
+
+    def worker_rate(self,actor,body):
+        self.role(actor,"provider")
+        rate_id=body.get("id")
+        name=require_text(body.get("name"),2,80)
+        price=require_int(body.get("price"),1,10000000)
+        unit=body.get("unit")
+        if unit not in ("fixed","hour","day","point"):
+            raise ApiError(400,"invalid_unit")
+        with self.transaction() as db:
+            p=self.provider(db,actor["id"])
+            if rate_id:
+                rate_id=require_text(rate_id,1,40)
+                if not db.execute("UPDATE provider_rates SET name=?,unit=?,price=? WHERE provider_id=? AND id=?",(name,unit,price,p["id"],rate_id)).rowcount:
+                    raise ApiError(404,"rate_not_found")
+            else:
+                if db.execute("SELECT COUNT(*) FROM provider_rates WHERE provider_id=?",(p["id"],)).fetchone()[0]>=30:
+                    raise ApiError(409,"rate_limit")
+                rate_id="r"+uid()
+                db.execute("INSERT INTO provider_rates VALUES(?,?,?,?,?)",(p["id"],rate_id,name,unit,price))
+            db.execute("UPDATE providers SET rate=(SELECT MIN(price) FROM provider_rates WHERE provider_id=?) WHERE id=?",(p["id"],p["id"]))
+        return self.worker_profile(actor)
+
+    def admin_provider_status(self,actor,provider_id,enabled):
+        self.role(actor,"admin")
+        if type(enabled) is not bool:
+            raise ApiError(400,"invalid_status")
+        with self.transaction() as db:
+            p=db.execute("SELECT * FROM providers WHERE id=?",(provider_id,)).fetchone()
+            if not p:
+                raise ApiError(404,"provider_not_found")
+            if not enabled and db.execute("SELECT 1 FROM bookings WHERE provider_id=? AND status IN ('pending','accepted','on_the_way','in_progress')",(provider_id,)).fetchone():
+                raise ApiError(409,"provider_has_active_jobs")
+            db.execute("UPDATE providers SET status=?,online=0 WHERE id=?",("approved" if enabled else "rejected",provider_id))
+            if not enabled:
+                db.execute("DELETE FROM sessions WHERE account_id=?",(provider_id,))
+            self.audit(db,actor,"provider_enabled" if enabled else "provider_suspended",provider_id,self.clock())
+        return {"id":provider_id,"enabled":enabled}

@@ -66,3 +66,11 @@ CREATE TABLE IF NOT EXISTS application_providers(
  application_id TEXT PRIMARY KEY REFERENCES applications(id),
  provider_id TEXT NOT NULL REFERENCES providers(id)
 );
+
+CREATE TABLE IF NOT EXISTS provider_hours(
+ provider_id TEXT NOT NULL REFERENCES providers(id), weekday INTEGER NOT NULL CHECK(weekday BETWEEN 0 AND 6),
+ start_min INTEGER NOT NULL, end_min INTEGER NOT NULL, PRIMARY KEY(provider_id,weekday)
+);
+CREATE TABLE IF NOT EXISTS provider_days_off(
+ provider_id TEXT NOT NULL REFERENCES providers(id), day TEXT NOT NULL, PRIMARY KEY(provider_id,day)
+);
