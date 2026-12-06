@@ -48,6 +48,8 @@ def confirm(p,reason=None):
     settled(p)
 
 def screen(p,name,mobile=False):
+    if p.locator("#toast").count():
+        p.locator("#toast").wait_for(state="hidden",timeout=10000)
     p.screenshot(path=str(OUT/(name+".png")),full_page=not mobile,animations="disabled")
     print("Captured",name,flush=True)
 
@@ -183,6 +185,7 @@ def run():
                 screen(w,"worker-login")
                 login(w,"p1")
                 assert w.locator("#main .metric").count()==4
+                assert "checkAll" not in w.locator("#main").inner_text()
                 screen(w,"worker-overview-desktop")
                 language_checks(w,"worker-overview")
                 go(w,"schedule")
@@ -250,6 +253,7 @@ def run():
                 a.locator('form[data-form="login"]').wait_for()
                 assert a.locator('form[data-form="login"] select option').count()==1
                 login(a,"admin-demo")
+                assert "checkAll" not in a.locator("#main").inner_text()
                 screen(a,"admin-overview-desktop")
                 language_checks(a,"admin-overview")
                 go(a,"applications")
