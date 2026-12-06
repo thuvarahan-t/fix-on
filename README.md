@@ -1,15 +1,52 @@
-# FIX-ON Batticaloa
+# FIX-ON Batticaloa — V3
 
-A local service marketplace connecting customers and service professionals in Batticaloa, Sri Lanka.
+A responsive, **fictional service marketplace demo** for Batticaloa, Sri Lanka. Never enter real customer information or use this demo to request a real service. Public production service is not launched.
 
-## Approved design baseline
-The owner-approved V2 design uses warm yellow, charcoal, white, photographic service categories, responsive mobile navigation and English/Tamil/Sinhala. Preserve the approved visual identity when implementing features.
+## Run the three portals
 
-## Development workflow
-- `main`: stable, reviewed releases only.
-- `develop`: integration branch.
-- Feature branches and pull requests for each issue. Use small descriptive commits, run checks and review before merging.
-- No real customer data, credentials, SMS keys or payment secrets in this public repository.
+Python 3.12+; the local backend uses the standard library.
 
-## Status
-Development has begun. The V2 prototype uses fictional fixtures and browser storage, not real authentication, payments, GPS dispatch or a shared backend. Never enter personal details into a demo. Production release requires server authorization, concurrency-safe bookings, native language review, accessibility testing and secure deployment.
+```sh
+python -m backend.server --demo
+```
+
+Open http://127.0.0.1:8080/ and choose a portal.
+
+| Portal | URL path | Demo account |
+| --- | --- | --- |
+| Customer | `/customer.html` | `customer-demo` |
+| Worker | `/worker.html` | `p1` |
+| Admin | `/admin.html` | `admin-demo` |
+| Portal chooser | `/portals.html` | None |
+
+Each portal has separate navigation and role-scoped session storage; server-side role checks enforce access to the SQLite-backed marketplace. Demo accounts are fictional and deliberately do not require real credentials. The server listens on loopback only. Do not expose demo authentication on the public internet.
+
+## Workflows
+
+- **Customer:** search 27 service categories; compare 54 fictional providers by area, date, price and rating; book a slot or create an open request; track status, message, cancel, rate, dispute, apply as a worker and report updates.
+- **Worker:** manage incoming and active jobs, availability and days off, service rates, history, messages, earnings breakdown and online status.
+- **Admin:** approve or reject applications, manage providers, monitor bookings, resolve disputes, publish or moderate updates, view customers and audit history.
+- **Shared:** booking state, quoted price snapshots, transactional availability checks, reasoned cancellations, role-scoped access and persistent demo data.
+
+See [Portal workflow and QA guide](docs/PORTALS.md).
+
+## Legacy and hosted preview
+
+The original `index.html` (standalone V2) and `connected.html` remain available for regression testing. `gh-pages` contains the old static V2 preview; it does not host the V3 API or SQLite database. Running GitHub Actions on cloud-hosted runners is not the same as hosting a live marketplace.
+
+## Quality checks
+
+```sh
+python -m unittest discover -s tests -p 'test_*.py' -v
+python -m pip install playwright==1.51.0
+python -m playwright install chromium
+python tests/smoke.py
+python tests/connected_smoke.py
+python tests/portal_smoke.py
+```
+
+CI runs the backend, V2 regression and V3 portal browser suites on separate GitHub-hosted jobs, with screenshot artifacts. No independent AI-agent or human review is represented as completed.
+
+## Production gates
+
+Real identity/OTP and provider verification, payment/payout integrations, secure hosted database, public HTTPS deployment, consent/retention policy, monitoring, rate limiting, accessibility and native-language review, independent security/code review and protected branches remain necessary before production. No credentials, real identity documents or databases belong in Git. Sample earnings are demo calculations, not financial transactions.
