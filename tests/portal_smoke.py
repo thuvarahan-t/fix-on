@@ -1,10 +1,11 @@
 """Real Chromium V3 portal journey. Separate browser contexts, same database."""
 import json
+import re
 import tempfile
 import threading
 from datetime import datetime, timedelta
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from backend.service import Marketplace, ZONE
 from backend.server import make_server
 
@@ -13,7 +14,7 @@ OUT.mkdir(parents=True,exist_ok=True)
 errors=[]
 
 def settled(p):
-    p.wait_for_function("document.querySelector('#main')?.getAttribute('aria-busy')!=='true'")
+    p.locator('#main[aria-busy="true"]').wait_for(state="hidden")
 
 def click(p,selector):
     p.locator(selector).first.click()
@@ -25,7 +26,7 @@ def go(p,route):
         visible.first.click()
     else:
         p.locator("[data-mobile-route]").select_option(route)
-    p.wait_for_function("(route)=>location.hash==='#'+route",arg=route)
+    expect(p).to_have_url(re.compile("#"+re.escape(route)+"$"))
     settled(p)
 
 def login(p,account):
@@ -48,6 +49,7 @@ def confirm(p,reason=None):
 
 def screen(p,name,mobile=False):
     p.screenshot(path=str(OUT/(name+".png")),full_page=not mobile,animations="disabled")
+    print("Captured",name,flush=True)
 
 def no_overflow(p,widths=(320,390,768,1024,1440)):
     for w in widths:
@@ -127,9 +129,10 @@ def run():
                     ctx=browser.new_context(viewport={"width":1440,"height":1000},locale="en-LK",timezone_id="Asia/Colombo",reduced_motion="reduce")
                     contexts.append(ctx)
                     p=ctx.new_page()
-                    p.on("pageerror",lambda e:errors.append(f"{path}: {e}"))
+                    p.on("pageerror",lambda e: (errors.append(f"{path}: {e}"),print(f"PAGE ERROR {path}: {e}",flush=True)))
                     p.goto(base+path,wait_until="domcontentloaded")
-                    p.wait_for_function("document.querySelector('#portalHeader')?.children.length>0")
+                    print("Opened",path,flush=True)
+                    p.locator("#portalHeader .brand").wait_for()
                     return p
                 hub=page("/")
                 assert hub.locator(".hub-card").count()==3
@@ -137,7 +140,9 @@ def run():
                 c=page("/customer.html")
                 c.locator("#catalogGrid").wait_for()
                 assert c.locator(".service-tile").count()==8
-                c.wait_for_function("[...document.querySelectorAll('.service-tile img')].every(i=>i.complete&&i.naturalWidth>0)")
+                for img in c.locator(".service-tile img").all():
+                    expect(img).to_have_js_property("complete",True)
+                    assert img.evaluate("(i)=>i.naturalWidth")>0
                 screen(c,"customer-home-desktop")
                 click(c,'[data-action="toggle-catalog"]')
                 assert c.locator(".service-tile").count()==27
