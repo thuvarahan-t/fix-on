@@ -71,8 +71,8 @@ def make_server(marketplace, port=8080):
 
         def static(self,path):
             if path=="/":
-                path="/index.html"
-            if path not in ("/index.html","/connected.html","/assets/app.css","/assets/connected.js","/assets/connected.css") and not path.startswith("/assets/photos/"):
+                path="/portals.html"
+            if path not in ("/index.html","/connected.html","/assets/app.css","/assets/connected.js","/assets/connected.css","/portals.html","/customer.html","/worker.html","/admin.html","/assets/portals.css","/assets/portal-core.js","/assets/portal-customer.js","/assets/portal-worker.js","/assets/portal-admin.js","/assets/portal-i18n.js") and not path.startswith("/assets/photos/"):
                 raise ApiError(404,"not_found")
             candidate=(ROOT/path.lstrip("/")).resolve()
             if not candidate.is_relative_to(ROOT) or (path.startswith("/assets/photos/") and (not candidate.is_relative_to(ROOT/"assets"/"photos") or candidate.suffix!=".webp")) or not candidate.is_file():
@@ -104,6 +104,10 @@ def make_server(marketplace, port=8080):
                     return self.json_reply({"ok":True,"demo":marketplace.demo})
                 if route==["demo","accounts"]:
                     return self.json_reply(marketplace.demo_accounts())
+                if len(route)==3 and route[0]=="portal" and route[1] in ("customer","provider","admin") and route[2]=="accounts":
+                    return self.json_reply(marketplace.demo_accounts(route[1]))
+                if route==["feed"]:
+                    return self.json_reply(marketplace.public_feed())
                 if route==["catalog"]:
                     return self.json_reply({"services":CATALOG,"areas":AREAS})
                 if route==["providers"]:
@@ -112,10 +116,16 @@ def make_server(marketplace, port=8080):
                     return self.json_reply(marketplace.availability(route[1],self.query(q,"date")))
             if method=="POST" and route==["demo","login"]:
                 return self.json_reply(marketplace.demo_login(self.body().get("account_id")),201)
+            if method=="POST" and len(route)==3 and route[0]=="portal" and route[1] in ("customer","provider","admin") and route[2]=="login":
+                return self.json_reply(marketplace.demo_login(self.body().get("account_id"),route[1]),201)
             actor=marketplace.authenticate(self.token())
             if method=="GET":
                 if route==["bookings"]:
                     return self.json_reply(marketplace.list_bookings(actor))
+                if route==["customer","applications"]:
+                    return self.json_reply(marketplace.customer_applications(actor))
+                if route==["worker","profile"]:
+                    return self.json_reply(marketplace.worker_profile(actor))
                 if route==["me"]:
                     return self.json_reply(actor)
                 if route==["chat"]:
@@ -130,11 +140,25 @@ def make_server(marketplace, port=8080):
                     return self.json_reply(marketplace.logout(self.token()))
                 if route==["provider","online"]:
                     return self.json_reply(marketplace.provider_online(actor,data.get("online")))
+                if route==["worker","schedule"]:
+                    return self.json_reply(marketplace.worker_schedule(actor,data))
+                if route==["worker","rate"]:
+                    return self.json_reply(marketplace.worker_rate(actor,data))
+                if len(route)==4 and route[:2]==["admin","providers"] and route[3]=="status":
+                    return self.json_reply(marketplace.admin_provider_status(actor,route[2],data.get("enabled")))
+                if route==["admin","feed"]:
+                    return self.json_reply(marketplace.admin_create_post(actor,data),201)
+                if len(route)==4 and route[:2]==["admin","feed"] and route[3]=="status":
+                    return self.json_reply(marketplace.admin_post_status(actor,route[2],data.get("status")))
+                if len(route)==3 and route[0]=="feed" and route[2]=="report":
+                    return self.json_reply(marketplace.report_post(actor,route[1],data.get("reason")),201)
                 if route==["bookings"]:
                     return self.json_reply(marketplace.create_booking(actor,data),201)
                 if len(route)==3 and route[0]=="bookings":
                     if route[2]=="status":
                         return self.json_reply(marketplace.transition(actor,route[1],data.get("status"),data.get("amount")))
+                    if route[2]=="cancel":
+                        return self.json_reply(marketplace.cancel_with_reason(actor,route[1],data.get("reason")))
                     if route[2]=="rating":
                         return self.json_reply(marketplace.rate(actor,route[1],data.get("stars")))
                     if route[2]=="dispute":

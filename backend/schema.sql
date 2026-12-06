@@ -74,3 +74,12 @@ CREATE TABLE IF NOT EXISTS provider_hours(
 CREATE TABLE IF NOT EXISTS provider_days_off(
  provider_id TEXT NOT NULL REFERENCES providers(id), day TEXT NOT NULL, PRIMARY KEY(provider_id,day)
 );
+
+CREATE TABLE IF NOT EXISTS feed_posts(
+ id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('tip','offer','news')),
+ title TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('published','hidden')), created_ms INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS feed_reports(
+ post_id TEXT NOT NULL REFERENCES feed_posts(id), customer_id TEXT NOT NULL REFERENCES accounts(id),
+ reason TEXT NOT NULL, created_ms INTEGER NOT NULL, PRIMARY KEY(post_id,customer_id)
+);

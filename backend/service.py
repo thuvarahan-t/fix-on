@@ -105,6 +105,10 @@ class Marketplace:
             for p in db.execute("SELECT id,category FROM providers WHERE status='approved'").fetchall():
                 for r in DEMO_RATES[p["category"]]:
                     db.execute("INSERT OR IGNORE INTO provider_rates VALUES(?,?,?,?,?)",(p["id"],r["id"],r["name"],r["unit"],r["price"]))
+            db.executemany("INSERT OR IGNORE INTO feed_posts VALUES(?,?,?,?,?,?)",[
+                ("demo-post-1","tip","Plan home maintenance","Sample tip: describe the job and agree its scope and estimate before booking.","published",self.clock()),
+                ("demo-post-2","news","Welcome to the FIX-ON demo","Explore fictional local services and the three separate portals. No real booking is sent.","published",self.clock()-1000)
+            ])
 
     def demo_login(self, account_id, expected_role=None):
         if not self.demo:
@@ -451,7 +455,12 @@ class Marketplace:
     def admin_overview(self, actor):
         self.role(actor,"admin")
         with self.transaction(False) as db:
-            return {table:[dict(r) for r in db.execute("SELECT * FROM "+table+" ORDER BY "+order+" DESC")] for table,order in (("applications","created_ms"),("disputes","created_ms"),("audit","id"))}
+            result={table:[dict(r) for r in db.execute("SELECT * FROM "+table+" ORDER BY "+order+" DESC")] for table,order in (("applications","created_ms"),("disputes","created_ms"),("audit","id"))}
+            result["providers"]=[dict(r) for r in db.execute("SELECT p.*,a.display_name FROM providers p JOIN accounts a ON a.id=p.id ORDER BY p.status,p.category,p.id")]
+            result["bookings"]=[self.present_booking(db,r) for r in db.execute("SELECT * FROM bookings ORDER BY created_ms DESC")]
+            result["posts"]=self.feed_rows(db,True)
+            result["customers"]=[dict(r) for r in db.execute("SELECT id,display_name FROM accounts WHERE role='customer' ORDER BY id")]
+            return result
 
     def customer_applications(self,actor):
         self.role(actor,"customer")
@@ -494,7 +503,8 @@ class Marketplace:
         with self.transaction(False) as db:
             p=dict(self.provider(db,actor["id"]))
             p["hours"]=[{"weekday":d,"start_min":self.window(db,p["id"],d)[0],"end_min":self.window(db,p["id"],d)[1]} for d in range(7)]
-            p["days_off"]=[r["day"] for r in db.execute("SELECT day FROM provider_days_off WHERE provider_id=? ORDER BY day",(p["id"],))]
+            today=datetime.fromtimestamp(self.clock()/1000,ZONE).date().isoformat()
+            p["days_off"]=[r["day"] for r in db.execute("SELECT day FROM provider_days_off WHERE provider_id=? AND day>=? ORDER BY day",(p["id"],today))]
             p["rates"]=[dict(r) for r in db.execute("SELECT id,name,unit,price FROM provider_rates WHERE provider_id=? ORDER BY id",(p["id"],))]
             p["earnings"]=[dict(r) for r in db.execute("SELECT id,updated_ms,amount,fee,amount-fee net FROM bookings WHERE provider_id=? AND status='completed' ORDER BY updated_ms DESC",(p["id"],))]
             return p
@@ -578,3 +588,51 @@ class Marketplace:
                 db.execute("DELETE FROM sessions WHERE account_id=?",(provider_id,))
             self.audit(db,actor,"provider_enabled" if enabled else "provider_suspended",provider_id,self.clock())
         return {"id":provider_id,"enabled":enabled}
+
+    @staticmethod
+    def feed_rows(db,admin=False):
+        query="SELECT p.*, (SELECT COUNT(*) FROM feed_reports r WHERE r.post_id=p.id) AS reports FROM feed_posts p"
+        if not admin:
+            query+=" WHERE p.status='published'"
+        rows=[dict(r) for r in db.execute(query+" ORDER BY p.created_ms DESC,p.id")]
+        if admin:
+            for p in rows:
+                p["report_details"]=[dict(r) for r in db.execute("SELECT reason,created_ms FROM feed_reports WHERE post_id=? ORDER BY created_ms DESC",(p["id"],))]
+        return rows
+
+    def public_feed(self):
+        with self.transaction(False) as db:
+            return self.feed_rows(db)
+
+    def report_post(self,actor,post_id,reason):
+        self.role(actor,"customer")
+        reason=require_text(reason,3,300)
+        with self.transaction() as db:
+            if not db.execute("SELECT 1 FROM feed_posts WHERE id=? AND status='published'",(post_id,)).fetchone():
+                raise ApiError(404,"post_not_found")
+            if not db.execute("INSERT OR IGNORE INTO feed_reports VALUES(?,?,?,?)",(post_id,actor["id"],reason,self.clock())).rowcount:
+                raise ApiError(409,"post_already_reported")
+        return {"ok":True}
+
+    def admin_create_post(self,actor,body):
+        self.role(actor,"admin")
+        kind=body.get("kind")
+        if kind not in ("tip","offer","news"):
+            raise ApiError(400,"invalid_post_kind")
+        title=require_text(body.get("title"),3,100)
+        content=require_text(body.get("body"),6,800)
+        pid=uid()
+        with self.transaction() as db:
+            db.execute("INSERT INTO feed_posts VALUES(?,?,?,?,?,?)",(pid,kind,title,content,"published",self.clock()))
+            self.audit(db,actor,"post_published",pid,self.clock())
+        return {"id":pid,"status":"published"}
+
+    def admin_post_status(self,actor,post_id,status):
+        self.role(actor,"admin")
+        if status not in ("published","hidden"):
+            raise ApiError(400,"invalid_post_status")
+        with self.transaction() as db:
+            if not db.execute("UPDATE feed_posts SET status=? WHERE id=?",(status,post_id)).rowcount:
+                raise ApiError(404,"post_not_found")
+            self.audit(db,actor,"post_"+status,post_id,self.clock())
+        return {"id":post_id,"status":status}
