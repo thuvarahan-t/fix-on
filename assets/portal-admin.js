@@ -1,6 +1,8 @@
 import {esc,icon,btn,selectOptions,money,dateKey,refNo,activeStatus,pageHead,empty,field,input,textarea,select,row,metric,sectionHead,table,endpoint,createPortal} from "./portal-core.js";
 
 const model={data:{applications:[],disputes:[],audit:[],providers:[],bookings:[],posts:[],customers:[]},filters:{applications:"pending",providers:"all",providerQuery:"",category:"",bookings:"all",bookingQuery:"",bookingDate:"",bookingCustomer:"",disputes:"open",posts:"all",customerQuery:"",auditQuery:""}};
+const pages={};
+function pageRows(ctx,key,rows,limit=12){const count=rows.length,last=Math.max(0,Math.ceil(count/limit)-1);const page=pages[key]=Math.min(pages[key]||0,last);const start=page*limit;const controls=count>limit?`<div class="pagination"><span>${esc(ctx.t("showing"))} ${start+1}–${Math.min(start+limit,count)} / ${count}</span><div class="actions"><button type="button" class="btn outline small" data-action="paginate" data-key="${esc(key)}" data-page="${page-1}" ${page===0?"disabled":""}>${icon("left")}${esc(ctx.t("previousPage"))}</button><button type="button" class="btn outline small" data-action="paginate" data-key="${esc(key)}" data-page="${page+1}" ${page===last?"disabled":""}>${esc(ctx.t("nextPage"))}${icon("right")}</button></div></div>`:"";return {items:rows.slice(start,start+limit),controls}}
 const routes=[["overview","overview","grid"],["applications","applications","file"],["directory","directory","users"],["bookings","allBookings","jobs"],["disputes","disputes","flag"],["moderation","moderation","news"],["customers","customers","user"],["audit","audit","shield"]];
 const pending=()=>model.data.applications.filter(a=>a.status==="pending"),openDisputes=()=>model.data.disputes.filter(d=>d.status==="open"),active=()=>model.data.bookings.filter(b=>activeStatus(b.status)),reported=()=>model.data.posts.filter(p=>p.reports>0&&p.status==="published");
 const customerName=id=>model.data.customers.find(c=>c.id===id)?.display_name||id||"—";
@@ -39,12 +41,14 @@ function renderApplications(ctx){
 }
 function renderDirectory(ctx){
  const t=ctx.t,f=model.filters,rows=model.data.providers.filter(p=>(f.providers==="all"||(f.providers==="enabled")=== (p.status==="approved"))&&(!f.category||p.category===f.category)&&match(f.providerQuery,p.display_name,p.id,ctx.label(p.category),p.area));
+ const page=pageRows(ctx,"directory",rows);
  return `${pageHead(t("directory"),t("providerActionNote"),btn(t("refreshData"),{action:"refresh"},"outline","refresh"))}<form data-form="provider-filter" class="panel filters">${field(t("searchProviders"),input("q",f.providerQuery,"search"))}${field(t("service"),select("category",ctx.categoryOpts(f.category,true)))}${field(t("status"),select("status",selectOptions(["all","enabled","suspended"],f.providers,x=>x,x=>t(x==="all"?"allStatuses":x))))}<button type="submit" class="btn primary">${icon("search")}${esc(t("search"))}</button></form>
- ${rows.length?table([t("workerName"),t("service"),t("area"),t("status"),t("activeJobs"),t("manage")],rows.map(p=>{const busy=model.data.bookings.filter(b=>b.provider_id===p.id&&["pending","accepted","on_the_way","in_progress"].includes(b.status)).length;return [`<b>${esc(p.display_name)}</b><br><span class="small-text muted">${esc(p.id)}</span>`,esc(ctx.label(p.category)),esc(ctx.area(p.area)),`${ctx.status(p.status==="approved"?"enabled":"suspended")}${p.status==="approved"?`<br><span class="small-text muted">${esc(t(p.online?"available":"offline"))}</span>`:""}`,esc(busy),btn(t(p.status==="approved"?"suspend":"enable"),{action:"provider-status",id:p.id,enabled:p.status==="approved"?"false":"true"},p.status==="approved"?"danger small":"outline small")]})):empty(t("noResults"),"users")}`;
+ ${rows.length?table([t("workerName"),t("service"),t("area"),t("status"),t("activeJobs"),t("manage")],page.items.map(p=>{const busy=model.data.bookings.filter(b=>b.provider_id===p.id&&["pending","accepted","on_the_way","in_progress"].includes(b.status)).length;return [`<b>${esc(p.display_name)}</b><br><span class="small-text muted">${esc(p.id)}</span>`,esc(ctx.label(p.category)),esc(ctx.area(p.area)),`${ctx.status(p.status==="approved"?"enabled":"suspended")}${p.status==="approved"?`<br><span class="small-text muted">${esc(t(p.online?"available":"offline"))}</span>`:""}`,esc(busy),btn(t(p.status==="approved"?"suspend":"enable"),{action:"provider-status",id:p.id,enabled:p.status==="approved"?"false":"true"},p.status==="approved"?"danger small":"outline small")]})):empty(t("noResults"),"users")}${page.controls}`;
 }
 function renderBookings(ctx){
  const t=ctx.t,f=model.filters,rows=model.data.bookings.filter(b=>(f.bookings==="all"||b.status===f.bookings)&&(!f.bookingDate||dateKey(b.start_ms)===f.bookingDate)&&(!f.bookingCustomer||b.customer_id===f.bookingCustomer)&&match(f.bookingQuery,b.id,refNo(b),b.customer_name,b.provider_name,ctx.label(b.category),b.area));
- return `${pageHead(t("allBookings"),t("bookingsNote"),btn(t("refreshData"),{action:"refresh"},"outline","refresh"))}<form data-form="booking-filter" class="panel filters">${field(t("reference"),input("q",f.bookingQuery,"search"))}${field(t("status"),select("status",selectOptions(["all","pending","accepted","on_the_way","in_progress","completed","cancelled"],f.bookings,x=>x,x=>t(x==="all"?"allStatuses":x))))}${field(t("date"),input("date",f.bookingDate,"date"))}${field(t("customerName"),select("customer",`<option value="">${esc(t("all"))}</option>`+selectOptions(model.data.customers,f.bookingCustomer,x=>x.id,x=>x.display_name)))}<button type="submit" class="btn primary">${icon("search")}${esc(t("search"))}</button></form>${jobTable(ctx,rows)}`;
+ const page=pageRows(ctx,"bookings",rows);
+ return `${pageHead(t("allBookings"),t("bookingsNote"),btn(t("refreshData"),{action:"refresh"},"outline","refresh"))}<form data-form="booking-filter" class="panel filters">${field(t("reference"),input("q",f.bookingQuery,"search"))}${field(t("status"),select("status",selectOptions(["all","pending","accepted","on_the_way","in_progress","completed","cancelled"],f.bookings,x=>x,x=>t(x==="all"?"allStatuses":x))))}${field(t("date"),input("date",f.bookingDate,"date"))}${field(t("customerName"),select("customer",`<option value="">${esc(t("all"))}</option>`+selectOptions(model.data.customers,f.bookingCustomer,x=>x.id,x=>x.display_name)))}<button type="submit" class="btn primary">${icon("search")}${esc(t("search"))}</button></form>${jobTable(ctx,page.items)}${page.controls}`;
 }
 function renderDisputes(ctx){
  const t=ctx.t,rows=model.data.disputes.filter(d=>model.filters.disputes==="all"||d.status===model.filters.disputes);
@@ -62,12 +66,14 @@ function renderCustomers(ctx){
 }
 function renderAudit(ctx){
  const t=ctx.t,rows=model.data.audit.filter(a=>match(model.filters.auditQuery,a.action,a.target_id,a.actor_id));
- return `${pageHead(t("audit"),t("demoNotice"),btn(t("refreshData"),{action:"refresh"},"outline","refresh"))}<form data-form="audit-filter" class="panel filters">${field(t("auditTarget"),input("q",model.filters.auditQuery,"search"))}<button class="btn primary" type="submit">${icon("search")}${esc(t("search"))}</button></form>${rows.length?table([t("date"),t("name"),t("auditAction"),t("auditTarget")],rows.map(a=>[esc(ctx.fmt(a.at_ms)),esc(a.actor_id),esc(t(a.action)),esc(a.target_id)])):empty(t("noItems"),"shield")}`;
+ const page=pageRows(ctx,"audit",rows);
+ return `${pageHead(t("audit"),t("demoNotice"),btn(t("refreshData"),{action:"refresh"},"outline","refresh"))}<form data-form="audit-filter" class="panel filters">${field(t("auditTarget"),input("q",model.filters.auditQuery,"search"))}<button class="btn primary" type="submit">${icon("search")}${esc(t("search"))}</button></form>${rows.length?table([t("date"),t("name"),t("auditAction"),t("auditTarget")],page.items.map(a=>[esc(ctx.fmt(a.at_ms)),esc(a.actor_id),esc(t(a.action)),esc(a.target_id)])):empty(t("noItems"),"shield")}${page.controls}`;
 }
 async function load(ctx){model.data=await ctx.api("/api/admin/overview")}
 function render(ctx,view){return ({overview:renderOverview,applications:renderApplications,directory:renderDirectory,bookings:renderBookings,disputes:renderDisputes,moderation:renderModeration,customers:renderCustomers,audit:renderAudit}[view]||renderOverview)(ctx)}
 async function action(ctx,d){
  const t=ctx.t;
+ if(d.action==="paginate"){if(["directory","bookings","audit"].includes(d.key)){pages[d.key]=Math.max(0,Number(d.page)||0);ctx.render();document.querySelector(".table-wrap")?.scrollIntoView({block:"start",behavior:"instant"})}return}
  if(d.action==="filter"){if(["applications","disputes","posts"].includes(d.field)){model.filters[d.field]=d.value;ctx.render()}return}
  if(d.action==="review-app"){
    const reject=d.decision==="rejected";
@@ -78,14 +84,14 @@ async function action(ctx,d){
  if(d.action==="cancel"){const reason=await ctx.ask(t("cancel"),"",{label:t("cancelReason"),danger:true,confirm:t("cancel")});if(!reason)return;await ctx.api(endpoint("bookings",d.id,"cancel"),{reason});await ctx.refresh();ctx.notify(t("saved"));return}
  if(d.action==="resolve"){const decision=await ctx.ask(t("resolve"),"",{label:t("decision"),min:3,max:1000,confirm:t("resolve")});if(!decision)return;await ctx.api(endpoint("disputes",d.id,"resolve"),{decision});model.filters.disputes="all";await ctx.refresh();ctx.notify(t("saved"));return}
  if(d.action==="post-status"){const ok=await ctx.ask(t(d.status==="hidden"?"hide":"unhide"),"",{danger:d.status==="hidden",confirm:t(d.status==="hidden"?"hide":"unhide")});if(!ok)return;await ctx.api(endpoint("admin","feed",d.id,"status"),{status:d.status});await ctx.refresh();ctx.notify(t("saved"));return}
- if(d.action==="customer-bookings"){const c=model.data.customers.find(x=>x.id===d.id);model.filters.bookingQuery="";model.filters.bookingCustomer=d.id;model.filters.bookings="all";model.filters.bookingDate="";await ctx.go("bookings")}
+ if(d.action==="customer-bookings"){pages.bookings=0;const c=model.data.customers.find(x=>x.id===d.id);model.filters.bookingQuery="";model.filters.bookingCustomer=d.id;model.filters.bookings="all";model.filters.bookingDate="";await ctx.go("bookings")}
 }
 async function submit(ctx,kind,form,data){
  const t=ctx.t,f=model.filters;
- if(kind==="provider-filter"){f.providerQuery=String(data.get("q")||"");f.category=String(data.get("category")||"");f.providers=String(data.get("status")||"all");ctx.render();return}
- if(kind==="booking-filter"){f.bookingQuery=String(data.get("q")||"");f.bookings=String(data.get("status")||"all");f.bookingDate=String(data.get("date")||"");f.bookingCustomer=String(data.get("customer")||"");ctx.render();return}
+ if(kind==="provider-filter"){pages.directory=0;f.providerQuery=String(data.get("q")||"");f.category=String(data.get("category")||"");f.providers=String(data.get("status")||"all");ctx.render();return}
+ if(kind==="booking-filter"){pages.bookings=0;f.bookingQuery=String(data.get("q")||"");f.bookings=String(data.get("status")||"all");f.bookingDate=String(data.get("date")||"");f.bookingCustomer=String(data.get("customer")||"");ctx.render();return}
  if(kind==="customer-filter"){f.customerQuery=String(data.get("q")||"");ctx.render();return}
- if(kind==="audit-filter"){f.auditQuery=String(data.get("q")||"");ctx.render();return}
+ if(kind==="audit-filter"){pages.audit=0;f.auditQuery=String(data.get("q")||"");ctx.render();return}
  if(kind==="publish"){await ctx.api("/api/admin/feed",{kind:String(data.get("kind")),title:String(data.get("title")),body:String(data.get("body"))});f.posts="all";await ctx.refresh();ctx.notify(t("saved"))}
 }
 const app=createPortal("admin",{home:"overview",routes,public:[],load,render,action,submit,getBooking:(ctx,id)=>booking(id),reset:()=>{model.data={applications:[],disputes:[],audit:[],providers:[],bookings:[],posts:[],customers:[]}}});

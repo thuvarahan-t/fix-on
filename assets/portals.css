@@ -189,3 +189,20 @@ input,select,textarea{min-width:0;max-width:100%}
  .home-search .form-grid .field:nth-child(2),.home-search .form-grid .field:nth-child(3){grid-column:auto}
  .metric{padding:12px}.metric strong{font-size:21px}
 }
+
+/* V4 progressive disclosure: compact comparisons and bounded admin directories. */
+.provider-identity{display:flex;gap:12px;align-items:center;min-width:0}
+.provider-identity>div{min-width:0;flex:1}
+.provider-identity h3{font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+.provider-card .provider-thumb{height:66px;width:66px;min-width:66px;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--soft);display:grid;place-items:center;flex:none}
+.provider-thumb .icon{width:26px;height:26px}
+.provider-prices{min-width:0;border-bottom:1px solid var(--line)}
+.provider-prices summary{min-height:44px;padding:8px 0;font-size:13px;font-weight:650;cursor:pointer;line-height:1.6}
+.provider-prices .price-list{padding-bottom:12px}
+.provider-card>.kv-row{align-items:center}
+.provider-card>.kv-row b{font-size:18px}
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.pagination .actions{gap:6px}
+.pagination .btn:disabled{opacity:.45;cursor:default}
+.table-wrap{scroll-margin-top:100px}
+@media(max-width:800px){.pagination{align-items:flex-start}.pagination .actions{flex:1 1 100%}.pagination .btn{flex:1 1 0;min-height:44px}.provider-card .provider-thumb{width:58px;height:58px;min-width:58px}}
