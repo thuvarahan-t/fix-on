@@ -63,3 +63,27 @@ jobs:
           path: test-results/portals/
           if-no-files-found: ignore
           retention-days: 14
+
+  v4-page-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Trilingual dictionary, seeded content and error-code coverage
+        run: node tests/test_i18n.mjs
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Every portal page at five viewport widths
+        run: python -m tests.v4_page_audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fixon-v4-page-audit
+          path: test-results/v4-page-audit/
+          if-no-files-found: ignore
+          retention-days: 14
