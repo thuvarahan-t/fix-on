@@ -67,3 +67,9 @@ body[data-role=customer] .header-nav button{white-space:normal;min-width:0;overf
  .home-lead #catalogSection .filters .field{max-width:none;flex:1 1 100%}
  .home-lead #catalogSection{margin-top:0}
 }
+
+/* Section headings must wrap with translated action labels on narrow screens. */
+.section-head{flex-wrap:wrap;min-width:0}
+.section-head>div{min-width:0;overflow-wrap:anywhere}
+.section-head>.btn{flex:0 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:520px){.section-head{gap:8px}.section-head h2{overflow-wrap:anywhere}}
