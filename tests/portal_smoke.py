@@ -1,10 +1,11 @@
 """Real Chromium V3 portal journey. Separate browser contexts, same database."""
 import json
+import re
 import tempfile
 import threading
 from datetime import datetime, timedelta
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from backend.service import Marketplace, ZONE
 from backend.server import make_server
 
@@ -13,7 +14,7 @@ OUT.mkdir(parents=True,exist_ok=True)
 errors=[]
 
 def settled(p):
-    p.wait_for_function("document.querySelector('#main')?.getAttribute('aria-busy')!=='true'")
+    p.locator('#main[aria-busy="true"]').wait_for(state="hidden")
 
 def click(p,selector):
     p.locator(selector).first.click()
@@ -25,7 +26,7 @@ def go(p,route):
         visible.first.click()
     else:
         p.locator("[data-mobile-route]").select_option(route)
-    p.wait_for_function("(route)=>location.hash==='#'+route",arg=route)
+    expect(p).to_have_url(re.compile("#"+re.escape(route)+"$"))
     settled(p)
 
 def login(p,account):
@@ -47,13 +48,20 @@ def confirm(p,reason=None):
     settled(p)
 
 def screen(p,name,mobile=False):
+    if p.locator("#toast").count():
+        p.locator("#toast").wait_for(state="hidden",timeout=10000)
     p.screenshot(path=str(OUT/(name+".png")),full_page=not mobile,animations="disabled")
+    print("Captured",name,flush=True)
 
 def no_overflow(p,widths=(320,390,768,1024,1440)):
     for w in widths:
         p.set_viewport_size({"width":w,"height":900})
         p.wait_for_timeout(30)
         bad=p.evaluate("document.documentElement.scrollWidth>innerWidth+2")
+        if bad:
+            overflow=p.evaluate("()=>[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+2||r.left<-2)}).slice(0,18).map(e=>({tag:e.tagName,cls:String(e.className),right:Math.round(e.getBoundingClientRect().right),text:e.textContent?.slice(0,55)}))")
+            print("OVERFLOW",p.url,w,p.locator("html").get_attribute("lang"),overflow,flush=True)
+            p.screenshot(path=str(OUT/f"overflow-{w}.png"),full_page=True)
         assert not bad,f"Page overflow {p.url} at {w}px"
 
 def language_checks(p,name):
@@ -62,6 +70,11 @@ def language_checks(p,name):
         assert p.locator("html").get_attribute("lang")==lang
         no_overflow(p)
         p.set_viewport_size({"width":390,"height":844})
+        if name=="customer-home":
+            first=p.locator(".service-tile").first.bounding_box()
+            banner=p.locator(".home-banner").bounding_box()
+            assert first and banner and first["y"]<banner["y"],"Mobile service choices must precede banner"
+            assert first["y"]<844-70,"Service category must start within first mobile viewport"
         screen(p,f"{name}-{lang}-mobile",True)
     click(p,'[data-language="en"]')
     p.set_viewport_size({"width":1440,"height":1000})
@@ -127,9 +140,10 @@ def run():
                     ctx=browser.new_context(viewport={"width":1440,"height":1000},locale="en-LK",timezone_id="Asia/Colombo",reduced_motion="reduce")
                     contexts.append(ctx)
                     p=ctx.new_page()
-                    p.on("pageerror",lambda e:errors.append(f"{path}: {e}"))
+                    p.on("pageerror",lambda e: (errors.append(f"{path}: {e}"),print(f"PAGE ERROR {path}: {e}",flush=True)))
                     p.goto(base+path,wait_until="domcontentloaded")
-                    p.wait_for_function("document.querySelector('#portalHeader')?.children.length>0")
+                    print("Opened",path,flush=True)
+                    p.locator("#portalHeader .brand").wait_for()
                     return p
                 hub=page("/")
                 assert hub.locator(".hub-card").count()==3
@@ -137,7 +151,9 @@ def run():
                 c=page("/customer.html")
                 c.locator("#catalogGrid").wait_for()
                 assert c.locator(".service-tile").count()==8
-                c.wait_for_function("[...document.querySelectorAll('.service-tile img')].every(i=>i.complete&&i.naturalWidth>0)")
+                for img in c.locator(".service-tile img").all():
+                    expect(img).to_have_js_property("complete",True)
+                    assert img.evaluate("(i)=>i.naturalWidth")>0
                 screen(c,"customer-home-desktop")
                 click(c,'[data-action="toggle-catalog"]')
                 assert c.locator(".service-tile").count()==27
@@ -169,6 +185,7 @@ def run():
                 screen(w,"worker-login")
                 login(w,"p1")
                 assert w.locator("#main .metric").count()==4
+                assert "checkAll" not in w.locator("#main").inner_text()
                 screen(w,"worker-overview-desktop")
                 language_checks(w,"worker-overview")
                 go(w,"schedule")
@@ -236,6 +253,7 @@ def run():
                 a.locator('form[data-form="login"]').wait_for()
                 assert a.locator('form[data-form="login"] select option').count()==1
                 login(a,"admin-demo")
+                assert "checkAll" not in a.locator("#main").inner_text()
                 screen(a,"admin-overview-desktop")
                 language_checks(a,"admin-overview")
                 go(a,"applications")

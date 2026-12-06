@@ -152,3 +152,7 @@ Object.assign(translations.en,{priceChangedAgain:"The worker's prices changed. R
 Object.assign(translations.ta,{priceChangedAgain:"வேலை விலை மாறியுள்ளது. புதிய விலையைச் சரிபார்த்து உறுதி செய்.",applicationExists:"இந்த சேவை மற்றும் பகுதிக்கு விண்ணப்பம் ஏற்கனவே அங்கீகரிக்கப்பட்டுள்ளது.",providerSuspended:"இந்த வேலை செய்பவர் தற்போது இடைநிறுத்தப்பட்டுள்ளார்.",providerOffline:"வேலை செய்பவர் தற்போது பொதுக் கோரிக்கைகளை ஏற்கவில்லை."});
 Object.assign(translations.si,{priceChangedAgain:"මිල වෙනස් වී ඇත. නව ඇස්තමේන්තුව පරීක්ෂා කරන්න.",applicationExists:"මෙම සේවාව සහ ප්‍රදේශයට අයදුම්පතක් අනුමත කර ඇත.",providerSuspended:"මෙම සේවා සපයන්නා අත්හිටුවා ඇත.",providerOffline:"නව ඉල්ලීම් භාර නොගනී."});
 Object.assign(errorKeys,{price_changed:"priceChangedAgain",application_exists:"applicationExists",provider_suspended:"providerSuspended",provider_offline:"providerOffline"});
+
+Object.assign(translations.en,{checkAll:"View all"});
+Object.assign(translations.ta,{checkAll:"அனைத்தையும் பார்"});
+Object.assign(translations.si,{checkAll:"සියල්ල බලන්න"});
