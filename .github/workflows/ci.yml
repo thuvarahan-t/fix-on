@@ -35,4 +35,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest discover -s tests -p 'test_backend.py' -v
+      - run: python -m unittest discover -s tests -p 'test_*.py' -v
+
+  portals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: JavaScript and Python syntax checks
+        run: |
+          for file in assets/portal-*.js; do node --input-type=module --check < "$file"; done
+          python -m compileall -q backend tests
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Three separate portal browser journeys
+        run: python -m tests.portal_smoke
+      - name: Upload V3 portal screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fixon-v3-portal-screenshots
+          path: test-results/portals/
+          if-no-files-found: ignore
+          retention-days: 14
