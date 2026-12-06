@@ -1,4 +1,4 @@
-import {translations,locale,areaNames,tamilShort,errorKeys} from "./portal-i18n.js";
+import {translations,locale,areaNames,tamilShort,errorKeys,displaySeedText} from "./portal-i18n.js";
 
 const $=(s,root=document)=>root.querySelector(s), $$=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -37,7 +37,7 @@ function languages(lang){return `<div class="language" role="group" aria-label="
 const roleKey={customer:"customerPortal",provider:"workerPortal",admin:"adminPortal"};
 function initHub(){
  let lang=loadLanguage();const t=k=>translations[lang][k]||translations.en[k]||k;
- function render(){document.documentElement.lang=lang;$("#portalHeader").innerHTML=`<div class="header-inner">${logo()}<div class="header-actions">${languages(lang)}</div></div>`;$("#demoNotice").textContent=t("demoNotice");$("#main").innerHTML=`<div class="hub-intro"><div class="eyebrow">FIX-ON / BATTICALOA</div><h1>${esc(t("portalHub"))}</h1><p>${esc(t("heroText"))}</p></div><div class="hub-grid">${[["customer","customerDesc","electrician","customer.html"],["provider","workerDesc","carpenter","worker.html"],["admin","adminDesc","","admin.html"]].map(([r,desc,img,url])=>`<a class="hub-card" href="${url}">${img?photo(img,"hub-image"):`<div class="hub-art">${icon("shield")}</div>`}<div class="hub-card-body"><h2>${esc(t(roleKey[r]))}</h2><p>${esc(t(desc))}</p><span class="btn primary">${esc(t("enter"))} ${icon("right")}</span></div></a>`).join("")}</div><p class="hub-note">${esc(t("noPrivateData"))} · <a href="index.html">V2 offline preview</a></p>`;$("#portalFooter").innerHTML=`<div class="footer-inner"><b>FIX-ON · Batticaloa</b><span>${esc(t("footer"))}</span></div>`}
+ function render(){document.documentElement.lang=lang;$("#portalHeader").innerHTML=`<div class="header-inner">${logo()}<div class="header-actions">${languages(lang)}</div></div>`;$("#demoNotice").textContent=t("demoNotice");$("#main").innerHTML=`<div class="hub-intro"><div class="eyebrow">FIX-ON / BATTICALOA</div><h1>${esc(t("portalHub"))}</h1><p>${esc(t("heroText"))}</p></div><div class="hub-grid">${[["customer","customerDesc","electrician","customer.html"],["provider","workerDesc","carpenter","worker.html"],["admin","adminDesc","","admin.html"]].map(([r,desc,img,url])=>`<a class="hub-card" href="${url}">${img?photo(img,"hub-image"):`<div class="hub-art">${icon("shield")}</div>`}<div class="hub-card-body"><h2>${esc(t(roleKey[r]))}</h2><p>${esc(t(desc))}</p><span class="btn primary">${esc(t("enter"))} ${icon("right")}</span></div></a>`).join("")}</div><p class="hub-note">${esc(t("noPrivateData"))} · <a href="index.html">${esc(t("offlinePreview"))}</a></p>`;$("#portalFooter").innerHTML=`<div class="footer-inner"><b>FIX-ON · Batticaloa</b><span>${esc(t("footer"))}</span></div>`}
  document.addEventListener("click",e=>{const b=e.target.closest("[data-language]");if(b&&translations[b.dataset.language]){lang=b.dataset.language;persistLanguage(lang);render()}});render();
 }
 function createPortal(role,config){
@@ -50,6 +50,7 @@ function createPortal(role,config){
  const fmtDay=ms=>new Intl.DateTimeFormat(locale[state.lang],{timeZone:"Asia/Colombo",dateStyle:"medium"}).format(Number(ms));
  const weekday=n=>new Intl.DateTimeFormat(locale[state.lang],{timeZone:"Asia/Colombo",weekday:"long"}).format(Date.UTC(2026,0,5+n,12));
  const unit=u=>t(u==="day"?"dayUnit":u);
+ const localized=text=>displaySeedText(text,state.lang);
  const status=s=>`<span class="status" data-state="${esc(s)}">${esc(t(s))}</span>`;
  const categoryOpts=(value,all=false)=>(all?`<option value="">${esc(t("allTypes"))}</option>`:"")+selectOptions(state.services,value,x=>x.id,x=>label(x.id));
  const areaOpts=(value,all=false)=>(all?`<option value="">${esc(t("allAreas"))}</option>`:"")+selectOptions(state.areas,value,x=>x,area);
@@ -72,7 +73,7 @@ function createPortal(role,config){
    if(element?.tagName==="BUTTON")element.disabled=true;
    try{await fn()}catch(error){
      if(error.status===401&&state.token)expire();
-     notify(t(errorKeys[error.message]||"error")+(errorKeys[error.message]?"":` (${String(error.message).replaceAll("_"," ")})`),true);
+     notify(t(errorKeys[error.message]||"networkProblem"),true);
    }finally{state.busy=false;$("#main").removeAttribute("aria-busy");if(element?.isConnected&&element.tagName==="BUTTON")element.disabled=false}
  }
  function name(a){return a?(a.role==="provider"?`${a.display_name} · ${label(a.category)} · ${area(a.area)}`:a.display_name):t("guest")}
@@ -85,7 +86,7 @@ function createPortal(role,config){
    return `<button type="button" data-go="${esc(id)}" aria-current="${selected?"page":"false"}">${style==="header"?"":icon(i)}<span>${esc(t(key))}</span></button>`
  }
  function shell(){
-   document.documentElement.lang=state.lang;document.title=`FIX-ON · ${t(roleKey[role])}`;
+   document.documentElement.lang=state.lang;const skip=$(".skip");if(skip)skip.textContent=t("skipContent");document.title=`FIX-ON · ${t(roleKey[role])}`;
    $("#portalHeader").innerHTML=`<div class="header-inner">${logo()}<span class="role-name">${esc(t(roleKey[role]))}</span>${role==="customer"?`<nav class="header-nav" aria-label="${esc(t("navMenu"))}">${config.routes.map(r=>routeButton(r,"header")).join("")}</nav>`:""}<div class="header-actions"><a class="hub-link" href="portals.html">${esc(t("switchPortal"))}</a>${languages(state.lang)}<button class="icon-button" type="button" data-action="account" aria-label="${esc(t("account"))}">${icon("user")}</button></div></div>`;
    $("#demoNotice").textContent=t("demoNotice");
    $("#portalNav").innerHTML=role==="customer"?"":`<div class="side-caption">${esc(t(roleKey[role]))}</div><nav class="side-nav">${config.routes.map(r=>routeButton(r)).join("")}</nav><div class="side-account"><small>${esc(t("signedAs"))}</small><b>${esc(name(state.accounts.find(a=>a.id===state.actor?.id)||state.actor))}</b>${state.actor?btn(t("signOut"),{action:"logout"},"outline small","logout"):btn(t("logIn"),{action:"account"},"primary small","user")}<a class="small-text muted" href="portals.html">${esc(t("switchPortal"))}</a></div>`;
@@ -142,7 +143,7 @@ function createPortal(role,config){
    return `<div class="booking-top"><div><div class="ref">${esc(refNo(b))}</div><h3>${esc(label(b.category))}</h3></div>${status(b.status)}</div><div class="job-meta">${icon("pin")}${esc(area(b.area))} ${icon("calendar")}${esc(fmt(b.start_ms))}</div>${b.provider_name&&role!=="provider"?`<p class="small-text muted">${esc(t("workerName"))}: ${esc(b.provider_name)}</p>`:""}${b.customer_name&&role!=="customer"?`<p class="small-text muted">${esc(t("customerName"))}: ${esc(b.customer_name)}</p>`:""}<p>${esc(b.problem)}</p>${position>=0?`<div class="progress" role="img" aria-label="${esc(t(b.status))}">${[0,1,2,3,4].map(i=>`<i class="${i<=position?"on":""}"></i>`).join("")}</div>`:""}${b.amount?`<div class="kv-row"><span>${esc(t("amount"))}</span><b>${money(b.amount)}</b></div>`:b.estimate?`<div class="kv-row"><span>${esc(t("estimate"))}</span><b>${money(b.estimate)}</b></div>`:""}${b.rating?`<p class="small-text strong">${icon("star")} ${b.rating} / 5</p>`:""}${b.dispute?`<div class="notice ${b.dispute.status==="resolved"?"green":""}">${esc(t("dispute"))}: ${esc(t(b.dispute.status))}${b.dispute.decision?`<p>${esc(b.dispute.decision)}</p>`:""}</div>`:""}${b.cancellation?`<div class="notice red">${esc(t("cancelReason"))}: ${esc(b.cancellation.reason)}</div>`:""}`;
  }
  function bookingCard(b,controls=""){return `<article class="booking-card" data-booking-card="${esc(b.id)}">${bookingSummary(b)}<div class="actions">${btn(t("detailsView"),{action:"details",id:b.id},"outline small","eye")}${controls}</div></article>`}
- function bookingDetails(b,extra=""){return `<div class="booking-detail">${bookingSummary(b)}${b.address?row(t("address"),b.address):""}${b.scope?.length?`<div class="stack"><h3>${esc(t("reviewScope"))}</h3>${b.scope.map(r=>row(`${r.name} · ${unit(r.unit)}`,money(r.price))).join("")}</div>`:""}${b.dispute?`<div class="panel"><h3>${esc(t("dispute"))}</h3><p style="margin-top:6px">${esc(b.dispute.reason)}</p>${b.dispute.decision?`<p class="muted" style="margin-top:8px">${esc(t("decision"))}: ${esc(b.dispute.decision)}</p>`:""}</div>`:""}<h3>${esc(t("timeline"))}</h3><div class="timeline">${(b.events||[]).map(e=>`<div class="timeline-row"><b>${esc(t(e.status))}</b><small>${esc(fmt(e.at_ms))}</small></div>`).join("")||empty(t("noItems"))}</div>${extra}</div>`}
+ function bookingDetails(b,extra=""){return `<div class="booking-detail">${bookingSummary(b)}${b.address?row(t("address"),b.address):""}${b.scope?.length?`<div class="stack"><h3>${esc(t("reviewScope"))}</h3>${b.scope.map(r=>row(`${localized(r.name)} · ${unit(r.unit)}`,money(r.price))).join("")}</div>`:""}${b.dispute?`<div class="panel"><h3>${esc(t("dispute"))}</h3><p style="margin-top:6px">${esc(b.dispute.reason)}</p>${b.dispute.decision?`<p class="muted" style="margin-top:8px">${esc(t("decision"))}: ${esc(b.dispute.decision)}</p>`:""}</div>`:""}<h3>${esc(t("timeline"))}</h3><div class="timeline">${(b.events||[]).map(e=>`<div class="timeline-row"><b>${esc(t(e.status))}</b><small>${esc(fmt(e.at_ms))}</small></div>`).join("")||empty(t("noItems"))}</div>${extra}</div>`}
  function details(id){const b=config.getBooking?.(ctx,id);if(b)showModal(t("detailsView"),bookingDetails(b))}
  async function loadChat(){if(!state.actor)return;state.threads=await api("/api/chat");if(state.thread){if(role==="customer")state.thread.customer=state.actor.id;else if(role==="provider")state.thread.provider=state.actor.id;state.messages=await api(endpoint("chat",state.thread.customer,state.thread.provider))}else state.messages=[]}
  async function openChat(customer,provider){
@@ -157,7 +158,7 @@ function createPortal(role,config){
    const messages=state.messages.map(m=>`<div class="bubble ${m.sender_id===state.actor.id?"mine":""}">${esc(m.body)}<small>${esc(fmt(m.at_ms))}</small></div>`).join("");
    return `${pageHead(t("messages"),"",btn(t("refreshData"),{action:"refresh"},"outline","refresh"))}<div class="chat-layout"><div class="panel"><h3 style="margin-bottom:12px">${esc(t("messages"))}</h3><div class="thread-list">${list||empty(t("noMessages"),"chat")}</div></div><div class="panel">${state.thread?`<div class="chat-messages" role="log" aria-live="polite">${messages||empty(t("noMessages"),"chat")}</div><form class="chat-form" data-form="chat">${input("message","","text",`required maxlength="400" autocomplete="off" aria-label="${esc(t("message"))}" placeholder="${esc(t("message"))}"`)}<button class="btn primary" type="submit">${esc(t("send"))}</button></form>`:empty(t("noMessages"),"chat")}</div></div>`;
  }
- const ctx={state,t,label,area,fmt,fmtDay,weekday,unit,status,categoryOpts,areaOpts,api,act,go,refresh,render,notify,ask,showModal,closeModal,account,bookingCard,bookingDetails,openChat,get isSigned(){return !!state.actor},requireSign(view){if(state.actor)return true;go(view);return false}};
+ const ctx={state,t,label,localized,area,fmt,fmtDay,weekday,unit,status,categoryOpts,areaOpts,api,act,go,refresh,render,notify,ask,showModal,closeModal,account,bookingCard,bookingDetails,openChat,get isSigned(){return !!state.actor},requireSign(view){if(state.actor)return true;go(view);return false}};
  document.addEventListener("click",e=>{
    const el=e.target.closest("button,[data-close-modal]");if(!el)return;
    if(el.hasAttribute("data-close-modal")){closeModal();return}

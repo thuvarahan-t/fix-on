@@ -156,3 +156,914 @@ Object.assign(errorKeys,{price_changed:"priceChangedAgain",application_exists:"a
 Object.assign(translations.en,{checkAll:"View all"});
 Object.assign(translations.ta,{checkAll:"அனைத்தையும் பார்"});
 Object.assign(translations.si,{checkAll:"සියල්ල බලන්න"});
+
+// V4 plain-language editorial pass. Never translate arbitrary user-entered strings.
+const plainCopy={
+  "portalHub": [
+    "Choose your portal",
+    "எதைச் செய்ய விரும்புகிறீர்கள்?",
+    "ඔබට අවශ්‍ය කොටස තෝරන්න"
+  ],
+  "customerPortal": [
+    "Customer",
+    "சேவை தேடுபவர்",
+    "පාරිභෝගිකයා"
+  ],
+  "workerPortal": [
+    "Worker",
+    "வேலை செய்பவர்",
+    "සේවා සපයන්නා"
+  ],
+  "adminPortal": [
+    "Admin",
+    "நிர்வாகம்",
+    "පරිපාලනය"
+  ],
+  "customerDesc": [
+    "Find a local worker, compare prices and book.",
+    "அருகிலுள்ள வேலை செய்பவரைத் தேடி, விலை பார்த்து Booking செய்யுங்கள்.",
+    "ළඟම සේවා සපයන්නා සොයා මිල සසඳා වෙන්කරන්න."
+  ],
+  "workerDesc": [
+    "Accept jobs, set working hours and see earnings.",
+    "வேலைகளை ஏற்கவும், நேரம் மற்றும் வருமானத்தைப் பார்க்கவும்.",
+    "වැඩ භාරගන්න, වැඩ වේලාව සහ ආදායම බලන්න."
+  ],
+  "adminDesc": [
+    "Manage workers, bookings and complaints.",
+    "வேலை செய்பவர்கள், Booking மற்றும் புகார்களை நிர்வகிக்கவும்.",
+    "සේවා සපයන්නන්, වෙන්කිරීම් සහ පැමිණිලි පාලනය කරන්න."
+  ],
+  "enter": [
+    "Open",
+    "உள்ளே செல்லுங்கள்",
+    "විවෘත කරන්න"
+  ],
+  "demoNotice": [
+    "Demo only · No real bookings or payments",
+    "Demo மட்டும் · உண்மையான Booking அல்லது பணப் பரிமாற்றம் இல்லை",
+    "නියැදිය පමණි · සැබෑ වෙන්කිරීම් හෝ ගෙවීම් නැත"
+  ],
+  "footer": [
+    "Demo only. Do not enter real personal details.",
+    "Demo மட்டும். உண்மையான தனிப்பட்ட விபரங்களைப் பதிவிட வேண்டாம்.",
+    "නියැදිය පමණි. සැබෑ පෞද්ගලික තොරතුරු ඇතුළත් නොකරන්න."
+  ],
+  "bookings": [
+    "My bookings",
+    "என் Booking-கள்",
+    "මගේ වෙන්කිරීම්"
+  ],
+  "allBookings": [
+    "Bookings",
+    "Booking-கள்",
+    "වෙන්කිරීම්"
+  ],
+  "messages": [
+    "Messages",
+    "Chat",
+    "පණිවිඩ"
+  ],
+  "chat": [
+    "Chat",
+    "Chat",
+    "කතාබහ"
+  ],
+  "apply": [
+    "Become a worker",
+    "வேலை செய்ய இணையுங்கள்",
+    "සේවා සපයන්නෙකු වන්න"
+  ],
+  "account": [
+    "Account",
+    "கணக்கு",
+    "ගිණුම"
+  ],
+  "signIn": [
+    "Sign in",
+    "Login",
+    "පිවිසෙන්න"
+  ],
+  "signOut": [
+    "Sign out",
+    "Logout",
+    "ඉවත් වන්න"
+  ],
+  "logIn": [
+    "Demo sign in",
+    "Demo Login",
+    "Demo ගිණුමට පිවිසෙන්න"
+  ],
+  "chooseAccount": [
+    "Choose an account",
+    "கணக்கைத் தேர்வு செய்யுங்கள்",
+    "ගිණුම තෝරන්න"
+  ],
+  "signedAs": [
+    "Signed in as",
+    "Login செய்த கணக்கு",
+    "පිවිසි ගිණුම"
+  ],
+  "switchPortal": [
+    "All portals",
+    "மற்ற பகுதிகள்",
+    "අනෙක් කොටස්"
+  ],
+  "find": [
+    "What do you need help with?",
+    "என்ன வேலை செய்ய வேண்டும்?",
+    "ඔබට අවශ්‍ය සේවාව කුමක්ද?"
+  ],
+  "search": [
+    "Search",
+    "தேடுங்கள்",
+    "සොයන්න"
+  ],
+  "searchServices": [
+    "Search services",
+    "சேவையைத் தேடுங்கள்",
+    "සේවා සොයන්න"
+  ],
+  "searchProviders": [
+    "Search workers or services",
+    "பெயர் அல்லது வேலை வகையைத் தேடுங்கள்",
+    "නම හෝ සේවාව සොයන්න"
+  ],
+  "heroTitle": [
+    "Local help, one place.",
+    "அருகிலுள்ள சேவைகள் ஒரே இடத்தில்.",
+    "ළඟම සේවා එකම තැනක."
+  ],
+  "heroKicker": [
+    "IN BATTICALOA",
+    "மட்டக்களப்பில்",
+    "මඩකලපුවේ"
+  ],
+  "heroText": [
+    "Find help for repairs, home care and everyday work.",
+    "வீட்டு வேலை, பழுதுபார்த்தல், பராமரிப்பு போன்ற சேவைகளைத் தேடுங்கள்.",
+    "නිවාස අලුත්වැඩියා, පිරිසිදු කිරීම සහ දෛනික සේවා සොයන්න."
+  ],
+  "heroAction": [
+    "Explore services",
+    "சேவைகளைப் பாருங்கள்",
+    "සේවා බලන්න"
+  ],
+  "viewAll": [
+    "View all",
+    "அனைத்தும்",
+    "සියල්ල බලන්න"
+  ],
+  "viewLess": [
+    "Show popular",
+    "பிரபலமானவை",
+    "ජනප්‍රිය සේවා"
+  ],
+  "checkAll": [
+    "View all",
+    "அனைத்தும்",
+    "සියල්ල බලන්න"
+  ],
+  "results": [
+    "Find a worker",
+    "வேலை செய்பவரைத் தேடுங்கள்",
+    "සේවා සපයන්නෙකු සොයන්න"
+  ],
+  "pick": [
+    "Choose worker",
+    "இவரைத் தேர்வு செய்யுங்கள்",
+    "තෝරන්න"
+  ],
+  "openRequest": [
+    "Ask any available worker",
+    "கிடைக்கும் ஒருவருக்கு கோரிக்கை அனுப்புங்கள்",
+    "ලබාගත හැකි සේවා සපයන්නෙකු ඉල්ලන්න"
+  ],
+  "scope": [
+    "Choose the work",
+    "என்ன வேலை வேண்டும்?",
+    "අවශ්‍ය වැඩ තෝරන්න"
+  ],
+  "estimate": [
+    "Estimated total",
+    "உத்தேச விலை",
+    "ඇස්තමේන්තු මුදල"
+  ],
+  "estimateNote": [
+    "This is a guide price for one unit of each item. Agree the final cost before work starts.",
+    "தேர்வு செய்த வேலைகளுக்கான உத்தேச விலை. வேலை தொடங்க முன் இறுதி விலையைப் பேசி உறுதி செய்யுங்கள்.",
+    "තෝරාගත් වැඩ සඳහා ඇස්තමේන්තුවකි. වැඩ ඇරඹීමට පෙර අවසන් මිල එකඟ වන්න."
+  ],
+  "address": [
+    "Demo address",
+    "மாதிரி முகவரி",
+    "නියැදි ලිපිනය"
+  ],
+  "problem": [
+    "Describe the work",
+    "செய்ய வேண்டிய வேலையை எழுதுங்கள்",
+    "කළ යුතු වැඩ විස්තර කරන්න"
+  ],
+  "time": [
+    "Choose a time",
+    "நேரத்தைத் தேர்வு செய்யுங்கள்",
+    "වේලාව තෝරන්න"
+  ],
+  "manualTime": [
+    "Request another time",
+    "வேறு நேரம் கேளுங்கள்",
+    "වෙනත් වේලාවක් ඉල්ලන්න"
+  ],
+  "noSlots": [
+    "No free times on this date. Try another date.",
+    "இந்தத் திகதியில் நேரம் இல்லை. வேறு திகதியைத் தேர்வு செய்யுங்கள்.",
+    "මෙම දිනයට හිස් වේලාවක් නැත. වෙනත් දිනයක් තෝරන්න."
+  ],
+  "review": [
+    "Review booking",
+    "Booking விபரங்களைப் பாருங்கள்",
+    "වෙන්කිරීම පරීක්ෂා කරන්න"
+  ],
+  "confirm": [
+    "Confirm booking",
+    "Booking உறுதி செய்யுங்கள்",
+    "වෙන්කිරීම තහවුරු කරන්න"
+  ],
+  "sent": [
+    "Booking saved.",
+    "Booking செய்யப்பட்டது.",
+    "වෙන්කිරීම සුරකින ලදී."
+  ],
+  "cancel": [
+    "Cancel booking",
+    "Booking ரத்து செய்யுங்கள்",
+    "වෙන්කිරීම අවලංගු කරන්න"
+  ],
+  "noBookings": [
+    "No bookings yet.",
+    "இன்னும் Booking இல்லை.",
+    "තවම වෙන්කිරීම් නැත."
+  ],
+  "pending": [
+    "Waiting for worker",
+    "வேலை செய்பவரின் பதிலுக்காக காத்திருக்கிறது",
+    "සේවා සපයන්නාගේ පිළිතුර බලාපොරොත්තුවෙන්"
+  ],
+  "accepted": [
+    "Confirmed",
+    "உறுதி செய்யப்பட்டது",
+    "තහවුරු කර ඇත"
+  ],
+  "on_the_way": [
+    "On the way",
+    "வந்து கொண்டிருக்கிறார்",
+    "පැමිණෙමින්"
+  ],
+  "in_progress": [
+    "In progress",
+    "வேலை நடக்கிறது",
+    "වැඩ කරමින්"
+  ],
+  "completed": [
+    "Completed",
+    "வேலை முடிந்தது",
+    "වැඩ අවසන්"
+  ],
+  "cancelled": [
+    "Cancelled",
+    "ரத்து செய்யப்பட்டது",
+    "අවලංගුයි"
+  ],
+  "dispute": [
+    "Report a problem",
+    "பிரச்சினையைத் தெரிவிக்கவும்",
+    "ගැටලුවක් වාර්තා කරන්න"
+  ],
+  "disputes": [
+    "Complaints",
+    "புகார்கள்",
+    "පැමිණිලි"
+  ],
+  "openDisputes": [
+    "Open complaints",
+    "தீர்க்க வேண்டிய புகார்கள்",
+    "විසඳිය යුතු පැමිණිලි"
+  ],
+  "rate": [
+    "Submit rating",
+    "Rating கொடுங்கள்",
+    "ඇගයීම යවන්න"
+  ],
+  "rating": [
+    "Rating",
+    "Rating",
+    "ඇගයීම"
+  ],
+  "reason": [
+    "What happened?",
+    "என்ன நடந்தது?",
+    "සිදුවූ දේ විස්තර කරන්න"
+  ],
+  "noMessages": [
+    "No messages yet.",
+    "இன்னும் Chat இல்லை.",
+    "තවම පණිවිඩ නැත."
+  ],
+  "message": [
+    "Write a message",
+    "Message எழுதுங்கள்",
+    "පණිවිඩය ලියන්න"
+  ],
+  "application": [
+    "Worker application",
+    "வேலை செய்ய விண்ணப்பம்",
+    "සේවා සපයන්නාගේ අයදුම්පත"
+  ],
+  "applicationText": [
+    "Choose a service and area. Admin reviews your demo application.",
+    "வேலை வகை, பகுதியைத் தேர்வு செய்து அனுப்புங்கள். Admin உங்கள் Demo விண்ணப்பத்தைப் பார்ப்பார்.",
+    "සේවාව සහ ප්‍රදේශය තෝරන්න. පරිපාලකයා නියැදි අයදුම්පත පරීක්ෂා කරයි."
+  ],
+  "overview": [
+    "Overview",
+    "முகப்பு",
+    "සාරාංශය"
+  ],
+  "history": [
+    "History",
+    "முந்தைய வேலைகள்",
+    "පෙර වැඩ"
+  ],
+  "schedule": [
+    "Working hours",
+    "வேலை நேரம்",
+    "වැඩ වේලාව"
+  ],
+  "rates": [
+    "Service prices",
+    "வேலை விலைகள்",
+    "සේවා මිල"
+  ],
+  "earnings": [
+    "Earnings",
+    "வருமானம்",
+    "ආදායම"
+  ],
+  "profile": [
+    "My profile",
+    "என் விபரங்கள்",
+    "මගේ පැතිකඩ"
+  ],
+  "online": [
+    "Taking requests",
+    "புதிய வேலை ஏற்கத் தயார்",
+    "නව වැඩ භාරගැනීම"
+  ],
+  "availabilityNote": [
+    "Open requests only. Confirmed bookings stay in your schedule.",
+    "புதிய பொதுக் கோரிக்கைகளுக்கு மட்டும். உறுதியான Booking மாறாது.",
+    "නව ඉල්ලීම්වලට පමණි. තහවුරු කළ වැඩ වෙනස් නොවේ."
+  ],
+  "setAvailable": [
+    "Take new requests",
+    "புதிய வேலை ஏற்கலாம்",
+    "නව වැඩ භාරගන්න"
+  ],
+  "setUnavailable": [
+    "Pause new requests",
+    "புதிய வேலை வேண்டாம்",
+    "නව වැඩ තාවකාලිකව නවත්වන්න"
+  ],
+  "workerGreeting": [
+    "Manage your jobs",
+    "உங்கள் வேலைகளை நிர்வகிக்கவும்",
+    "ඔබේ වැඩ පාලනය කරන්න"
+  ],
+  "adminGreeting": [
+    "Manage FIX-ON",
+    "FIX-ON நிர்வாகம்",
+    "FIX-ON පාලනය"
+  ],
+  "directory": [
+    "Workers",
+    "வேலை செய்பவர்கள்",
+    "සේවා සපයන්නන්"
+  ],
+  "moderation": [
+    "Manage posts",
+    "Posts நிர்வாகம்",
+    "පළ කිරීම් පාලනය"
+  ],
+  "audit": [
+    "Activity log",
+    "செயல் வரலாறு",
+    "ක්‍රියා සටහන්"
+  ],
+  "reviewQueue": [
+    "Applications to review",
+    "பார்க்க வேண்டிய விண்ணப்பங்கள்",
+    "පරීක්ෂා කළ යුතු අයදුම්පත්"
+  ],
+  "refreshData": [
+    "Refresh",
+    "புதுப்பிக்கவும்",
+    "යාවත්කාලීන කරන්න"
+  ],
+  "clear": [
+    "Clear filters",
+    "Filters நீக்குங்கள்",
+    "පෙරහන් ඉවත් කරන්න"
+  ],
+  "sort": [
+    "Sort by",
+    "வரிசைப்படுத்துங்கள்",
+    "පිළිවෙළ"
+  ],
+  "noResults": [
+    "No results. Try different filters.",
+    "பொருத்தமான சேவை இல்லை. Filters மாற்றிப் பாருங்கள்.",
+    "ප්‍රතිඵල නැත. වෙනත් පෙරහන් උත්සාහ කරන්න."
+  ],
+  "priceChanged": [
+    "Prices are saved when a booking is confirmed.",
+    "Booking உறுதி செய்யும்போது அப்போதைய விலை சேமிக்கப்படும்.",
+    "වෙන්කිරීම තහවුරු කරන විට පවතින මිල සුරකියි."
+  ],
+  "priceChangedAgain": [
+    "Prices changed. Check the new estimate before confirming.",
+    "விலை மாறியுள்ளது. புதிய விலையைப் பார்த்து உறுதி செய்யுங்கள்.",
+    "මිල වෙනස් වී ඇත. නව මිල පරීක්ෂා කර තහවුරු කරන්න."
+  ],
+  "providerActionNote": [
+    "Suspending hides this worker and signs them out. Finish active jobs first.",
+    "இடைநிறுத்தினால் வேலை செய்பவர் தேடலில் தெரியமாட்டார்; Login முடியும். நடக்கும் வேலைகளை முதலில் முடிக்கவும்.",
+    "අත්හිටුවීමෙන් සෙවුමෙන් ඉවත් කර ගිණුමෙන් ඉවත් කරයි. සක්‍රීය වැඩ පළමුව අවසන් කරන්න."
+  ],
+  "stepOne": [
+    "Choose a service",
+    "வேலையைத் தேர்வு செய்யுங்கள்",
+    "සේවාව තෝරන්න"
+  ],
+  "stepTwo": [
+    "Compare and book",
+    "விலை பார்த்து Booking செய்யுங்கள்",
+    "මිල සසඳා වෙන්කරන්න"
+  ],
+  "stepThree": [
+    "Track the job and rate",
+    "வேலை நிலையைப் பார்த்து Rating கொடுங்கள்",
+    "වැඩේ තත්ත්වය බලා ඇගයීමක් දෙන්න"
+  ],
+  "bookingsNote": [
+    "Track and manage your bookings.",
+    "உங்கள் Booking மற்றும் வேலை நிலையைப் பாருங்கள்.",
+    "ඔබේ වෙන්කිරීම් සහ වැඩේ තත්ත්වය බලන්න."
+  ],
+  "roleProtected": [
+    "Sign in with the right demo account.",
+    "இந்தப் பகுதிக்குரிய Demo கணக்கில் Login செய்யுங்கள்.",
+    "මෙම කොටසට අදාළ Demo ගිණුමෙන් පිවිසෙන්න."
+  ],
+  "accountExpired": [
+    "Your session ended. Sign in again.",
+    "Login முடிந்துவிட்டது. மீண்டும் Login செய்யுங்கள்.",
+    "සැසිය අවසන්. නැවත පිවිසෙන්න."
+  ],
+  "noPrivateData": [
+    "Use fictional details only.",
+    "மாதிரி விபரங்களை மட்டும் பயன்படுத்துங்கள்.",
+    "නියැදි තොරතුරු පමණක් භාවිත කරන්න."
+  ],
+  "navMenu": [
+    "Navigation",
+    "பக்கங்கள்",
+    "මෙනුව"
+  ],
+  "skipContent": [
+    "Skip to content",
+    "உள்ளடக்கத்துக்குச் செல்லுங்கள்",
+    "අන්තර්ගතයට යන්න"
+  ],
+  "offlinePreview": [
+    "V2 offline preview",
+    "V2 Offline Demo",
+    "V2 නොබැඳි නියැදිය"
+  ],
+  "editOriginal": [
+    "Stored service name (edit in any language)",
+    "சேமித்த வேலை பெயர் (எந்த மொழியிலும் மாற்றலாம்)",
+    "සුරැකි සේවා නම (ඕනෑම භාෂාවකින් වෙනස් කළ හැක)"
+  ],
+  "invalidInput": [
+    "Check the details and try again.",
+    "விபரங்களைச் சரிபார்த்து மீண்டும் முயற்சி செய்யுங்கள்.",
+    "විස්තර පරීක්ෂා කර නැවත උත්සාහ කරන්න."
+  ],
+  "missingRecord": [
+    "This item is no longer available. Refresh and try again.",
+    "இந்த விபரம் இப்போது இல்லை. Refresh செய்து மீண்டும் முயற்சி செய்யுங்கள்.",
+    "මෙම අයිතමය දැනට නැත. යාවත්කාලීන කර නැවත උත්සාහ කරන්න."
+  ],
+  "actionUnavailable": [
+    "This action is no longer available. Refresh to see the latest status.",
+    "இப்போது இந்தச் செயலைச் செய்ய முடியாது. புதிய நிலையைப் பார்க்க Refresh செய்யுங்கள்.",
+    "මෙම ක්‍රියාව දැනට කළ නොහැක. නව තත්ත්වය බැලීමට යාවත්කාලීන කරන්න."
+  ],
+  "networkProblem": [
+    "Could not connect. Try again.",
+    "Connection கிடைக்கவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.",
+    "සම්බන්ධ වීමට නොහැක. නැවත උත්සාහ කරන්න."
+  ],
+  "rateLimited": [
+    "Too many attempts. Try again later.",
+    "அதிக தடவை முயற்சி செய்துள்ளீர்கள். சிறிது நேரம் கழித்து முயற்சி செய்யுங்கள்.",
+    "උත්සාහ වැඩියි. පසුව නැවත උත්සාහ කරන්න."
+  ],
+  "duplicateRequest": [
+    "This booking request has already changed. Review it before sending again.",
+    "இந்த Booking கோரிக்கை மாறியுள்ளது. மீண்டும் அனுப்ப முன் சரிபாருங்கள்.",
+    "මෙම වෙන්කිරීම වෙනස් වී ඇත. නැවත යැවීමට පෙර පරීක්ෂා කරන්න."
+  ],
+  "application_approved": [
+    "Application approved",
+    "விண்ணப்பம் ஏற்கப்பட்டது",
+    "අයදුම්පත අනුමතයි"
+  ],
+  "application_rejected": [
+    "Application rejected",
+    "விண்ணப்பம் நிராகரிக்கப்பட்டது",
+    "අයදුම්පත ප්‍රතික්ෂේපයි"
+  ],
+  "resolve_dispute": [
+    "Complaint resolved",
+    "புகார் தீர்க்கப்பட்டது",
+    "පැමිණිල්ල විසඳා ඇත"
+  ],
+  "cancel_booking": [
+    "Booking cancelled",
+    "Booking ரத்து செய்யப்பட்டது",
+    "වෙන්කිරීම අවලංගුයි"
+  ],
+  "provider_enabled": [
+    "Worker re-enabled",
+    "வேலை செய்பவர் மீண்டும் இணைக்கப்பட்டார்",
+    "සේවා සපයන්නා නැවත සක්‍රීයයි"
+  ],
+  "provider_suspended": [
+    "provider suspended",
+    "வேலை செய்பவர் இடைநிறுத்தப்பட்டார்",
+    "සේවා සපයන්නා අත්හිටුවා ඇත"
+  ],
+  "post_published": [
+    "Post published",
+    "Post வெளியிடப்பட்டது",
+    "පළ කිරීම ප්‍රකාශිතයි"
+  ],
+  "post_hidden": [
+    "Post hidden",
+    "Post மறைக்கப்பட்டது",
+    "පළ කිරීම සඟවා ඇත"
+  ]
+};
+for(const [key,values] of Object.entries(plainCopy)) ["en","ta","si"].forEach((lang,n)=>translations[lang][key]=values[n]);
+Object.assign(errorKeys,{"invalid_area":"invalidInput","invalid_category":"invalidInput","invalid_category_or_area":"invalidInput","invalid_date":"invalidInput","invalid_day_off":"invalidInput","invalid_decision":"invalidInput","invalid_json":"invalidInput","invalid_length":"invalidInput","invalid_number":"invalidInput","invalid_online":"invalidInput","invalid_post_kind":"invalidInput","invalid_post_status":"invalidInput","invalid_query":"invalidInput","invalid_schedule":"invalidInput","invalid_scope":"invalidInput","invalid_status":"invalidInput","invalid_text":"invalidInput","invalid_unit":"invalidInput","json_required":"invalidInput","message_required":"invalidInput","object_required":"invalidInput","estimate_too_high":"invalidInput","provider_scope_mismatch":"invalidInput","account_not_found":"missingRecord","application_not_found":"missingRecord","booking_not_found":"missingRecord","customer_not_found":"missingRecord","not_found":"missingRecord","post_not_found":"missingRecord","provider_not_found":"missingRecord","rate_not_found":"missingRecord","unknown_demo_account":"missingRecord","application_reviewed":"actionUnavailable","conversation_unavailable":"actionUnavailable","dispute_exists":"actionUnavailable","dispute_unavailable":"actionUnavailable","invalid_transition":"actionUnavailable","rating_unavailable":"actionUnavailable","method_not_allowed":"actionUnavailable","local_host_required":"networkProblem","origin_forbidden":"networkProblem","internal_error":"networkProblem","request_failed":"networkProblem","rate_limit":"rateLimited","idempotency_conflict":"duplicateRequest","demo_disabled":"demoDisabled"});
+const seededText={
+  "Install ceiling fan": {
+    "ta": "Ceiling fan பொருத்துதல்",
+    "si": "සිවිලිං විදුලි පංකාව සවි කිරීම"
+  },
+  "New power point": {
+    "ta": "புதிய plug point",
+    "si": "නව විදුලි සොකට් එකක්"
+  },
+  "Wiring check": {
+    "ta": "Wiring பரிசோதனை",
+    "si": "වයරින් පරීක්ෂාව"
+  },
+  "Tap replacement": {
+    "ta": "Tap மாற்றுதல்",
+    "si": "කරාමය මාරු කිරීම"
+  },
+  "Pipe line work": {
+    "ta": "குழாய் இணைப்பு வேலை",
+    "si": "නළ මාර්ග වැඩ"
+  },
+  "Leak repair": {
+    "ta": "தண்ணீர் கசிவு சரிசெய்தல்",
+    "si": "ජල කාන්දුව අලුත්වැඩියා කිරීම"
+  },
+  "Consultation": {
+    "ta": "மருத்துவ ஆலோசனை",
+    "si": "වෛද්‍ය උපදේශනය"
+  },
+  "Home visit": {
+    "ta": "வீட்டுக்கு வருகை",
+    "si": "නිවසට පැමිණීම"
+  },
+  "Follow-up visit": {
+    "ta": "மீள் பரிசோதனை",
+    "si": "පසු විපරම් පරීක්ෂාව"
+  },
+  "Assessment": {
+    "ta": "முதற்கட்ட பரிசோதனை",
+    "si": "මුල් තක්සේරුව"
+  },
+  "Therapy session": {
+    "ta": "சிகிச்சை அமர்வு",
+    "si": "චිකිත්සා සැසිය"
+  },
+  "Home visit session": {
+    "ta": "வீட்டில் சிகிச்சை",
+    "si": "නිවසේ චිකිත්සා සැසිය"
+  },
+  "Wound dressing": {
+    "ta": "காயத்துக்கு dressing",
+    "si": "තුවාලයට වෙළුම් දැමීම"
+  },
+  "Injection at home": {
+    "ta": "வீட்டில் ஊசி போடுதல்",
+    "si": "නිවසේ එන්නත ලබාදීම"
+  },
+  "Day nursing": {
+    "ta": "பகல் நேர தாதி சேவை",
+    "si": "දිවා හෙද සේවය"
+  },
+  "Brickwork": {
+    "ta": "கட்டடக் கல் வேலை",
+    "si": "ගඩොල් වැඩ"
+  },
+  "Plastering": {
+    "ta": "சுவர் பூச்சு (Plaster)",
+    "si": "බදාම වැඩ"
+  },
+  "Boundary wall": {
+    "ta": "எல்லைச் சுவர்",
+    "si": "මායිම් තාප්පය"
+  },
+  "Day helper": {
+    "ta": "ஒரு நாள் உதவியாளர்",
+    "si": "දිනක සහායකයා"
+  },
+  "Half-day helper": {
+    "ta": "அரை நாள் உதவியாளர்",
+    "si": "අර්ධ දින සහායකයා"
+  },
+  "Site cleaning": {
+    "ta": "வேலை இடம் சுத்தம்",
+    "si": "වැඩබිම පිරිසිදු කිරීම"
+  },
+  "Door fitting": {
+    "ta": "கதவு பொருத்துதல்",
+    "si": "දොර සවි කිරීම"
+  },
+  "Cupboard build": {
+    "ta": "Cupboard தயாரித்தல்",
+    "si": "අල්මාරිය සෑදීම"
+  },
+  "Furniture repair": {
+    "ta": "Furniture பழுது",
+    "si": "ගෘහ භාණ්ඩ අලුත්වැඩියා"
+  },
+  "Floor tiling, one room": {
+    "ta": "ஒரு அறை Floor tiles",
+    "si": "එක් කාමරයක බිම් ටයිල්"
+  },
+  "Bathroom tiling": {
+    "ta": "Bathroom tiles",
+    "si": "නාන කාමර ටයිල්"
+  },
+  "Tile repair": {
+    "ta": "Tile பழுது",
+    "si": "ටයිල් අලුත්වැඩියා"
+  },
+  "Small room slab": {
+    "ta": "சிறிய அறை Concrete slab",
+    "si": "කුඩා කාමර කොන්ක්‍රීට් ස්ලැබ්"
+  },
+  "Beam and pillar": {
+    "ta": "Beam மற்றும் தூண் வேலை",
+    "si": "බීම් සහ කණු වැඩ"
+  },
+  "Site visit and quote": {
+    "ta": "இடத்தைப் பார்த்து விலை கூறுதல்",
+    "si": "ස්ථානය බලා මිල ගණන් දීම"
+  },
+  "Window fitting": {
+    "ta": "ஜன்னல் பொருத்துதல்",
+    "si": "ජනේල සවි කිරීම"
+  },
+  "Sliding door": {
+    "ta": "Sliding door வேலை",
+    "si": "ස්ලයිඩින් දොර"
+  },
+  "Repair work": {
+    "ta": "பழுதுபார்த்தல்",
+    "si": "අලුත්වැඩියා වැඩ"
+  },
+  "Room painting": {
+    "ta": "அறை Painting",
+    "si": "කාමර පේන්ට් කිරීම"
+  },
+  "Exterior wall painting": {
+    "ta": "வெளிச் சுவர் Painting",
+    "si": "පිටත බිත්ති පේන්ට් කිරීම"
+  },
+  "Touch-up work": {
+    "ta": "சிறிய Painting திருத்தம்",
+    "si": "කුඩා පේන්ට් අලුත්වැඩියා"
+  },
+  "Gate fabrication": {
+    "ta": "Gate தயாரித்தல்",
+    "si": "ගේට්ටු සෑදීම"
+  },
+  "Window grill": {
+    "ta": "ஜன்னல் Grill",
+    "si": "ජනේල ග්‍රිල්"
+  },
+  "Welding repair": {
+    "ta": "Welding பழுது",
+    "si": "වෙල්ඩින් අලුත්වැඩියා"
+  },
+  "AC installation": {
+    "ta": "AC பொருத்துதல்",
+    "si": "AC සවි කිරීම"
+  },
+  "Gas refill": {
+    "ta": "AC Gas நிரப்புதல்",
+    "si": "AC ගෑස් පිරවීම"
+  },
+  "AC service": {
+    "ta": "AC Service",
+    "si": "AC සේවා කිරීම"
+  },
+  "Gypsum ceiling, one room": {
+    "ta": "ஒரு அறை Gypsum ceiling",
+    "si": "එක් කාමරයක ජිප්සම් සිවිලිම"
+  },
+  "PVC ceiling, one room": {
+    "ta": "ஒரு அறை PVC ceiling",
+    "si": "එක් කාමරයක PVC සිවිලිම"
+  },
+  "Ceiling repair": {
+    "ta": "Ceiling பழுது",
+    "si": "සිවිලිම අලුත්වැඩියා"
+  },
+  "New well digging": {
+    "ta": "புதிய கிணறு வெட்டுதல்",
+    "si": "අලුත් ළිඳක් කැපීම"
+  },
+  "Well cleaning": {
+    "ta": "கிணறு சுத்தம்",
+    "si": "ළිඳ පිරිසිදු කිරීම"
+  },
+  "Ring well fitting": {
+    "ta": "கிணற்று Ring பொருத்துதல்",
+    "si": "ළිං වළලු සවි කිරීම"
+  },
+  "Home deep clean": {
+    "ta": "வீடு முழுமையாக சுத்தம்",
+    "si": "නිවස සම්පූර්ණයෙන් පිරිසිදු කිරීම"
+  },
+  "After-construction clean": {
+    "ta": "கட்டுமானத்துக்குப் பின் சுத்தம்",
+    "si": "ඉදිකිරීමෙන් පසු පිරිසිදු කිරීම"
+  },
+  "Office clean": {
+    "ta": "Office சுத்தம்",
+    "si": "කාර්යාල පිරිසිදු කිරීම"
+  },
+  "Daily chores": {
+    "ta": "தினசரி வீட்டு வேலை",
+    "si": "දෛනික ගෘහ වැඩ"
+  },
+  "Cooking": {
+    "ta": "சமையல்",
+    "si": "ආහාර පිසීම"
+  },
+  "Elder care": {
+    "ta": "முதியோர் பராமரிப்பு",
+    "si": "වැඩිහිටි රැකවරණය"
+  },
+  "Sofa re-cover": {
+    "ta": "Sofa cover மாற்றுதல்",
+    "si": "සෝෆා ආවරණ මාරු කිරීම"
+  },
+  "Cushion refill": {
+    "ta": "Cushion நிரப்புதல்",
+    "si": "කුෂන් පිරවීම"
+  },
+  "Mattress repair": {
+    "ta": "மெத்தை பழுது",
+    "si": "මෙට්ට අලුත්වැඩියා"
+  },
+  "Tree felling": {
+    "ta": "மரம் வெட்டுதல்",
+    "si": "ගස් කැපීම"
+  },
+  "Branch trimming": {
+    "ta": "கிளைகள் வெட்டுதல்",
+    "si": "අතු කප්පාදු කිරීම"
+  },
+  "Stump removal": {
+    "ta": "மர அடிக்கட்டை அகற்றுதல்",
+    "si": "ගස් මුල් කොටස ඉවත් කිරීම"
+  },
+  "Picking, per tree": {
+    "ta": "ஒரு மரத்தில் தேங்காய் பறித்தல்",
+    "si": "එක් ගසක පොල් කැඩීම"
+  },
+  "Frond cutting, per tree": {
+    "ta": "ஒரு மரத்தில் ஓலை வெட்டுதல்",
+    "si": "එක් ගසක පොල් අතු කැපීම"
+  },
+  "Full compound, 10 trees": {
+    "ta": "10 மரங்கள் உள்ள வளவு",
+    "si": "ගස් 10ක් සහිත වත්ත"
+  },
+  "Garden design": {
+    "ta": "தோட்ட வடிவமைப்பு",
+    "si": "උද්‍යාන සැලසුම"
+  },
+  "Lawn laying": {
+    "ta": "புல் பதித்தல்",
+    "si": "තණකොළ සිටුවීම"
+  },
+  "Monthly upkeep": {
+    "ta": "மாதாந்த தோட்ட பராமரிப்பு",
+    "si": "මාසික උද්‍යාන නඩත්තුව"
+  },
+  "Sand, 1 tipper": {
+    "ta": "மணல் – 1 Tipper",
+    "si": "වැලි – ටිපර් 1"
+  },
+  "Gravel, 1 tipper": {
+    "ta": "கல் – 1 Tipper",
+    "si": "ගල් – ටිපර් 1"
+  },
+  "Soil fill, 1 tipper": {
+    "ta": "மண் – 1 Tipper",
+    "si": "පස් – ටිපර් 1"
+  },
+  "Septic tank emptying": {
+    "ta": "Septic tank சுத்தம்",
+    "si": "සෙප්ටික් ටැංකිය හිස් කිරීම"
+  },
+  "Drain cleaning": {
+    "ta": "வடிகால் சுத்தம்",
+    "si": "කාණු පිරිසිදු කිරීම"
+  },
+  "Water delivery": {
+    "ta": "தண்ணீர் விநியோகம்",
+    "si": "ජලය සැපයීම"
+  },
+  "Pump repair": {
+    "ta": "Pump பழுது",
+    "si": "පොම්ප අලුත්වැඩියා"
+  },
+  "Generator service": {
+    "ta": "Generator Service",
+    "si": "ජනක යන්ත්‍ර සේවා කිරීම"
+  },
+  "Power tool repair": {
+    "ta": "மின்கருவி பழுது",
+    "si": "විදුලි මෙවලම් අලුත්වැඩියා"
+  },
+  "Small renovation": {
+    "ta": "சிறிய Renovation வேலை",
+    "si": "කුඩා අලුත්වැඩියා වැඩ"
+  },
+  "Roof replacement": {
+    "ta": "கூரை மாற்றுதல்",
+    "si": "වහල මාරු කිරීම"
+  },
+  "Land survey": {
+    "ta": "காணி அளவீடு",
+    "si": "ඉඩම් මැනීම"
+  },
+  "House plan drawing": {
+    "ta": "வீட்டு Plan வரைதல்",
+    "si": "නිවාස සැලැස්ම ඇඳීම"
+  },
+  "Engineer site inspection": {
+    "ta": "Engineer இடப் பரிசோதனை",
+    "si": "ඉංජිනේරු ස්ථාන පරීක්ෂාව"
+  },
+  "Plan home maintenance": {
+    "ta": "வீட்டு பராமரிப்பைத் திட்டமிடுங்கள்",
+    "si": "නිවාස නඩත්තුව සැලසුම් කරන්න"
+  },
+  "Sample tip: describe the job and agree its scope and estimate before booking.": {
+    "ta": "மாதிரி குறிப்பு: வேலை விபரத்தைச் சொல்லி, Booking முன் விலையைப் பேசி உறுதி செய்யுங்கள்.",
+    "si": "නියැදි උපදෙස: වෙන්කිරීමට පෙර වැඩේ විස්තර සහ මිල එකඟ වන්න."
+  },
+  "Welcome to the FIX-ON demo": {
+    "ta": "FIX-ON Demo-க்கு வரவேற்கிறோம்",
+    "si": "FIX-ON නියැදියට සාදරයෙන් පිළිගනිමු"
+  },
+  "Explore fictional local services and the three separate portals. No real booking is sent.": {
+    "ta": "மூன்று பகுதிகளையும் மாதிரி சேவைகளையும் பாருங்கள். உண்மையான Booking அனுப்பப்படாது.",
+    "si": "නියැදි සේවා සහ කොටස් තුන බලන්න. සැබෑ වෙන්කිරීමක් සිදු නොවේ."
+  }
+};
+export function displaySeedText(text,lang){return seededText[text]?.[lang]||text;}
+Object.assign(tamilShort,{physio:"Physio சிகிச்சை",nursing:"தாதி சேவை",'mason-assistant':"மேசன் உதவியாளர்",'concrete-slab':"Concrete slab",aluminium:"அலுமினிய வேலை",ceiling:"Ceiling வேலை",'well-digger':"கிணறு வெட்டுதல்",'house-worker':"வீட்டு வேலை",cushion:"Cushion வேலை",'tree-cutter':"மரம் வெட்டுதல்",coconut:"தேங்காய் பறித்தல்",'stones-sand':"கல், மணல், மண்",'gully-bowser':"கழிவுநீர் Bowser",equipment:"கருவி பழுது",contractors:"Contractor",professionals:"துறை நிபுணர்கள்"});
