@@ -83,3 +83,8 @@ CREATE TABLE IF NOT EXISTS feed_reports(
  post_id TEXT NOT NULL REFERENCES feed_posts(id), customer_id TEXT NOT NULL REFERENCES accounts(id),
  reason TEXT NOT NULL, created_ms INTEGER NOT NULL, PRIMARY KEY(post_id,customer_id)
 );
+
+CREATE TABLE IF NOT EXISTS application_reviews(
+ application_id TEXT PRIMARY KEY REFERENCES applications(id), reviewer_id TEXT NOT NULL REFERENCES accounts(id),
+ reason TEXT, reviewed_ms INTEGER NOT NULL
+);

@@ -54,7 +54,7 @@ function syncDraft(form){
  const d=model.draft;if(!d||!form)return;const f=new FormData(form);
  d.area=String(f.get("area")||d.area);d.date=String(f.get("date")||d.date);d.scope=f.getAll("scope").map(String);
  d.address=String(f.get("address")||"");d.problem=String(f.get("problem")||"");d.manual=!d.provider||f.get("mode")==="manual";
- d.time=String(f.get("time")||d.time||"");d.slot=f.get("slot")?Number(f.get("slot")):null;
+ d.time=f.has("time")?String(f.get("time")||""):d.time||"";d.slot=f.get("slot")?Number(f.get("slot")):null;
 }
 const selectedRates=()=>model.draft?.provider?.rates.filter(r=>model.draft.scope.includes(r.id))||[];
 const estimate=()=>selectedRates().reduce((s,r)=>s+r.price,0);
@@ -91,7 +91,7 @@ function renderBookings(ctx){
 }
 function renderApplications(ctx){
  const t=ctx.t;
- return `${pageHead(t("application"),t("applicationText"),btn(t("refreshData"),{action:"refresh"},"outline","refresh"))}<div class="cols-2"><section class="panel"><h2>${esc(t("apply"))}</h2><p class="muted" style="margin:8px 0 16px">${esc(t("noPrivateData"))}</p><form data-form="application" class="stack">${field(t("chooseService"),select("category",ctx.categoryOpts("electrician")))}${field(t("area"),select("area",ctx.areaOpts(ctx.state.areas[0])))}<button class="btn primary" type="submit">${esc(t("submit"))}</button></form></section><section class="stack"><h2>${esc(t("myApplications"))}</h2>${model.applications.map(a=>`<article class="panel stack"><div class="booking-top"><div><h3>${esc(ctx.label(a.category))}</h3><p class="muted">${esc(ctx.area(a.area))}</p></div>${ctx.status(a.status)}</div><p class="small-text muted">${esc(ctx.fmt(a.created_ms))}</p>${a.provider_id?`<div class="notice green">${esc(t("providerAccount"))}: <b>${esc(a.provider_id)}</b></div><a href="worker.html" class="btn primary">${esc(t("openWorker"))}${icon("right")}</a>`:""}</article>`).join("")||empty(t("noItems"),"file")}</section></div>`;
+ return `${pageHead(t("application"),t("applicationText"),btn(t("refreshData"),{action:"refresh"},"outline","refresh"))}<div class="cols-2"><section class="panel"><h2>${esc(t("apply"))}</h2><p class="muted" style="margin:8px 0 16px">${esc(t("noPrivateData"))}</p><form data-form="application" class="stack">${field(t("chooseService"),select("category",ctx.categoryOpts("electrician")))}${field(t("area"),select("area",ctx.areaOpts(ctx.state.areas[0])))}<button class="btn primary" type="submit">${esc(t("submit"))}</button></form></section><section class="stack"><h2>${esc(t("myApplications"))}</h2>${model.applications.map(a=>`<article class="panel stack"><div class="booking-top"><div><h3>${esc(ctx.label(a.category))}</h3><p class="muted">${esc(ctx.area(a.area))}</p></div>${ctx.status(a.status)}</div><p class="small-text muted">${esc(ctx.fmt(a.created_ms))}</p>${a.review_reason?`<p class="notice">${esc(t("decision"))}: ${esc(a.review_reason)}</p>`:""}${a.provider_id?`<div class="notice green">${esc(t("providerAccount"))}: <b>${esc(a.provider_id)}</b></div><a href="worker.html" class="btn primary">${esc(t("openWorker"))}${icon("right")}</a>`:""}</article>`).join("")||empty(t("noItems"),"file")}</section></div>`;
 }
 function renderFeed(ctx){
  const t=ctx.t,list=model.feed.filter(p=>model.feedFilter==="all"||p.kind===model.feedFilter);
@@ -116,7 +116,7 @@ async function action(ctx,d){
  if(d.action==="choose"){await choose(ctx,d.id);return}
  if(d.action==="confirm-booking"){
    const a=model.draft;if(!a||!ctx.isSigned)return;
-   const b=await ctx.api("/api/bookings",{provider_id:a.provider?.id||null,category:a.category,area:a.area,start_ms:a.start_ms,address:a.address,problem:a.problem,scope_ids:a.scope,expected_estimate:estimate(),request_key:a.request_key});
+   const b=await ctx.api("/api/bookings",{provider_id:a.provider?.id||null,category:a.category,area:a.area,start_ms:a.start_ms,address:a.address,problem:a.problem,scope_ids:a.scope,expected_estimate:estimate(),expected_scope:selectedRates().map(r=>({id:r.id,name:r.name,unit:r.unit,price:r.price})),request_key:a.request_key});
    model.draft=null;model.lastBooking=b.id;model.bookingFilter="all";await ctx.go("bookings");ctx.notify(t("sent"));return;
  }
  if(d.action==="booking-filter"){model.bookingFilter=d.value;ctx.render();return}

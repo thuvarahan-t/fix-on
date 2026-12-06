@@ -80,7 +80,12 @@ def make_server(marketplace, port=8080):
             payload=candidate.read_bytes()
             self.send_response(200)
             self.headers_common()
-            self.send_header("Content-Type",mimetypes.guess_type(candidate.name)[0] or "application/octet-stream")
+            mime=mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
+            if candidate.suffix in (".html",".js",".css"):
+                mime+="; charset=utf-8"
+            if path in ("/portals.html","/customer.html","/worker.html","/admin.html"):
+                self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+            self.send_header("Content-Type",mime)
             self.send_header("Content-Length",str(len(payload)))
             self.end_headers()
             self.wfile.write(payload)
@@ -170,7 +175,7 @@ def make_server(marketplace, port=8080):
                 if route==["applications"]:
                     return self.json_reply(marketplace.apply(actor,data.get("category"),data.get("area")),201)
                 if len(route)==3 and route[0]=="applications" and route[2]=="review":
-                    return self.json_reply(marketplace.review_application(actor,route[1],data.get("decision")))
+                    return self.json_reply(marketplace.review_application(actor,route[1],data.get("decision"),data.get("reason")))
                 if len(route)==3 and route[0]=="disputes" and route[2]=="resolve":
                     return self.json_reply(marketplace.resolve_dispute(actor,route[1],data.get("decision")))
             raise ApiError(404,"not_found")

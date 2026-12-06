@@ -48,7 +48,7 @@ def check_category_area(category, area):
 
 def fee_for(amount, category):
     # Integer half-up rounding matches JavaScript Math.round for positive amounts.
-    return min(5000, max(100, (amount * (8 if CATS[category]["group"] == 6 else 10) + 50) // 100))
+    return min(amount, 5000, max(100, (amount * (8 if CATS[category]["group"] == 6 else 10) + 50) // 100))
 
 def working_slot(start):
     local = datetime.fromtimestamp(start / 1000, ZONE)
@@ -63,6 +63,7 @@ class Marketplace:
         self.path, self.demo, self.clock = str(path), demo, clock
         with self.transaction() as db:
             db.executescript((ROOT / "schema.sql").read_text())
+            db.execute("INSERT OR IGNORE INTO application_providers SELECT a.id,p.id FROM applications a JOIN providers p ON p.id='demo-app-'||a.id WHERE a.status='approved'")
         if demo:
             self.seed()
 
@@ -264,7 +265,17 @@ class Marketplace:
         if not isinstance(scope,list) or len(scope)>12 or any(not isinstance(s,str) or not 1<=len(s)<=40 for s in scope) or len(set(scope))!=len(scope) or (scope and not provider):
             raise ApiError(400,"invalid_scope")
         scope=sorted(scope)
+        expected_estimate=body.get("expected_estimate")
+        if expected_estimate is not None:
+            expected_estimate=require_int(expected_estimate,0,120000000)
+        expected_scope=body.get("expected_scope")
+        if expected_scope is not None:
+            if not isinstance(expected_scope,list) or len(expected_scope)!=len(scope) or any(not isinstance(r,dict) or not isinstance(r.get("id"),str) or type(r.get("price")) is not int or not isinstance(r.get("name"),str) or not isinstance(r.get("unit"),str) for r in expected_scope):
+                raise ApiError(400,"invalid_scope")
+            expected_scope=sorted([[r["id"],r["name"],r["unit"],r["price"]] for r in expected_scope])
         normalized=[category,area,provider,start,address,problem,scope]
+        if expected_estimate is not None or expected_scope is not None:
+            normalized.extend([expected_estimate,expected_scope])
         digest=hashlib.sha256(json.dumps(normalized,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
         with self.transaction() as db:
             existing=db.execute("SELECT * FROM bookings WHERE customer_id=? AND request_key=?",(actor["id"],key)).fetchone()
@@ -293,6 +304,11 @@ class Marketplace:
                     days=(datetime.fromtimestamp(start/1000,ZONE).date()-datetime.fromtimestamp(at/1000,ZONE).date()).days
                     if days<4:
                         raise ApiError(409,"slot_unavailable")
+            total=sum(r["price"] for r in selected)
+            if total>10000000:
+                raise ApiError(400,"estimate_too_high")
+            if expected_estimate is not None and total!=expected_estimate or expected_scope is not None and sorted([[r["id"],r["name"],r["unit"],r["price"]] for r in selected])!=expected_scope:
+                raise ApiError(409,"price_changed")
             booking_id=uid()
             db.execute("INSERT INTO bookings(id,customer_id,provider_id,category,area,start_ms,end_ms,address,problem,status,request_key,request_hash,created_ms,updated_ms) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",(booking_id,actor["id"],provider,category,area,start,start+2*HOUR,address,problem,status,key,digest,at,at))
             for r in selected:
@@ -373,7 +389,11 @@ class Marketplace:
         if (actor["role"]=="customer" and actor["id"]!=customer_id) or (actor["role"]=="provider" and actor["id"]!=provider_id):
             raise ApiError(403,"forbidden")
         with self.transaction(message is not None) as db:
-            self.provider(db,provider_id)
+            p=db.execute("SELECT status FROM providers WHERE id=?",(provider_id,)).fetchone()
+            if not p:
+                raise ApiError(404,"provider_not_found")
+            if p["status"]!="approved" and message is not None:
+                raise ApiError(409,"provider_suspended")
             if not db.execute("SELECT 1 FROM accounts WHERE id=? AND role='customer'",(customer_id,)).fetchone():
                 raise ApiError(404,"customer_not_found")
             # Providers cannot initiate arbitrary unsolicited conversations.
@@ -398,14 +418,18 @@ class Marketplace:
         with self.transaction() as db:
             if db.execute("SELECT 1 FROM applications WHERE applicant_id=? AND status='pending'",(actor["id"],)).fetchone():
                 raise ApiError(409,"application_pending")
+            if db.execute("SELECT 1 FROM applications WHERE applicant_id=? AND category=? AND area=? AND status='approved'",(actor["id"],category,area)).fetchone():
+                raise ApiError(409,"application_exists")
             app=uid()
             db.execute("INSERT INTO applications VALUES(?,?,?,?,?,?)",(app,actor["id"],category,area,"pending",self.clock()))
             return {"id":app,"status":"pending"}
 
-    def review_application(self, actor, app_id, decision):
+    def review_application(self, actor, app_id, decision, reason=None):
         self.role(actor,"admin")
         if decision not in ("approved","rejected"):
             raise ApiError(400,"invalid_decision")
+        if reason is not None:
+            reason=require_text(reason,3,300)
         with self.transaction() as db:
             app=db.execute("SELECT * FROM applications WHERE id=?",(app_id,)).fetchone()
             if not app:
@@ -424,6 +448,7 @@ class Marketplace:
                 db.executemany("INSERT INTO provider_rates VALUES(?,?,?,?,?)",[(pid,r["id"],r["name"],r["unit"],r["price"]) for r in rates])
                 result["provider_id"]=pid
                 db.execute("INSERT INTO application_providers VALUES(?,?)",(app_id,pid))
+            db.execute("INSERT INTO application_reviews VALUES(?,?,?,?)",(app_id,actor["id"],reason,self.clock()))
             self.audit(db,actor,"application_"+decision,app_id,self.clock())
             return result
 
@@ -456,6 +481,7 @@ class Marketplace:
         self.role(actor,"admin")
         with self.transaction(False) as db:
             result={table:[dict(r) for r in db.execute("SELECT * FROM "+table+" ORDER BY "+order+" DESC")] for table,order in (("applications","created_ms"),("disputes","created_ms"),("audit","id"))}
+            result["applications"]=[dict(r) for r in db.execute("SELECT a.*,l.provider_id,r.reason review_reason FROM applications a LEFT JOIN application_providers l ON a.id=l.application_id LEFT JOIN application_reviews r ON a.id=r.application_id ORDER BY a.created_ms DESC")]
             result["providers"]=[dict(r) for r in db.execute("SELECT p.*,a.display_name FROM providers p JOIN accounts a ON a.id=p.id ORDER BY p.status,p.category,p.id")]
             result["bookings"]=[self.present_booking(db,r) for r in db.execute("SELECT * FROM bookings ORDER BY created_ms DESC")]
             result["posts"]=self.feed_rows(db,True)
@@ -465,7 +491,7 @@ class Marketplace:
     def customer_applications(self,actor):
         self.role(actor,"customer")
         with self.transaction(False) as db:
-            return [dict(r) for r in db.execute("SELECT a.id,a.category,a.area,a.status,a.created_ms,l.provider_id FROM applications a LEFT JOIN application_providers l ON a.id=l.application_id WHERE applicant_id=? ORDER BY created_ms DESC",(actor["id"],))]
+            return [dict(r) for r in db.execute("SELECT a.id,a.category,a.area,a.status,a.created_ms,l.provider_id,r.reason review_reason FROM applications a LEFT JOIN application_providers l ON a.id=l.application_id LEFT JOIN application_reviews r ON a.id=r.application_id WHERE applicant_id=? ORDER BY created_ms DESC",(actor["id"],))]
 
     def cancel_with_reason(self,actor,booking_id,reason):
         reason=require_text(reason,3,300)
