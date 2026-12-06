@@ -51,3 +51,19 @@ body[data-role=customer] .header-nav{flex:1 1 auto;min-width:0;gap:12px;justify-
 body[data-role=customer] .header-nav button{white-space:normal;min-width:0;overflow-wrap:anywhere;line-height:1.4;text-align:center;font-size:12.5px}
 @media(max-width:1100px){body[data-role=customer] .header-actions{margin-left:auto}}
 @media(max-width:520px){body[data-role=customer] .header-actions{margin-left:0}}
+
+/* Mobile discovery: service choices before the promotional banner. */
+.home-lead{grid-template-areas:"search banner" "catalog catalog"}
+.home-lead>.home-search{grid-area:search;min-width:0}
+.home-lead>.home-banner{grid-area:banner;min-width:0}
+.home-lead>#catalogSection{grid-area:catalog;margin-top:4px;min-width:0}
+.service-tile img.service-media{height:auto;aspect-ratio:1.75;object-fit:cover}
+@media(max-width:800px){
+ .home-lead{grid-template-areas:"search" "catalog" "banner";grid-template-columns:minmax(0,1fr);gap:18px}
+ .home-search .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .home-search .form-grid .wide{grid-column:1/-1}
+ .home-search .field,.home-search .input,.home-search select{min-width:0;max-width:100%}
+ .home-search h1{font-size:23px}
+ .home-lead #catalogSection .filters .field{max-width:none;flex:1 1 100%}
+ .home-lead #catalogSection{margin-top:0}
+}
