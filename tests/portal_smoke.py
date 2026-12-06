@@ -68,6 +68,11 @@ def language_checks(p,name):
         assert p.locator("html").get_attribute("lang")==lang
         no_overflow(p)
         p.set_viewport_size({"width":390,"height":844})
+        if name=="customer-home":
+            first=p.locator(".service-tile").first.bounding_box()
+            banner=p.locator(".home-banner").bounding_box()
+            assert first and banner and first["y"]<banner["y"],"Mobile service choices must precede banner"
+            assert first["y"]<844-70,"Service category must start within first mobile viewport"
         screen(p,f"{name}-{lang}-mobile",True)
     click(p,'[data-language="en"]')
     p.set_viewport_size({"width":1440,"height":1000})
