@@ -106,7 +106,7 @@ class Marketplace:
                 for r in DEMO_RATES[p["category"]]:
                     db.execute("INSERT OR IGNORE INTO provider_rates VALUES(?,?,?,?,?)",(p["id"],r["id"],r["name"],r["unit"],r["price"]))
 
-    def demo_login(self, account_id):
+    def demo_login(self, account_id, expected_role=None):
         if not self.demo:
             raise ApiError(403, "demo_disabled")
         account_id=require_text(account_id,1,80)
@@ -117,15 +117,20 @@ class Marketplace:
             actor = db.execute("SELECT * FROM accounts WHERE id=?", (account_id,)).fetchone()
             if not actor:
                 raise ApiError(404, "account_not_found")
+            if expected_role is not None and actor["role"] != expected_role:
+                raise ApiError(403, "wrong_portal")
+            if actor["role"] == "provider":
+                self.provider(db, actor["id"])
             db.execute("DELETE FROM sessions WHERE expires_ms<=?", (self.clock(),))
             db.execute("INSERT INTO sessions VALUES(?,?,?)", (hashlib.sha256(token.encode()).hexdigest(), account_id, self.clock()+8*HOUR))
         return {"token": token, "account": dict(actor), "demo": True}
 
-    def demo_accounts(self):
+    def demo_accounts(self, expected_role=None):
         if not self.demo:
             raise ApiError(403,"demo_disabled")
         with self.transaction(False) as db:
-            return [dict(r) for r in db.execute("SELECT a.id,a.role,a.display_name,p.category,p.area FROM accounts a LEFT JOIN providers p ON a.id=p.id WHERE a.role IN ('customer','admin') OR p.status='approved' ORDER BY CASE a.role WHEN 'customer' THEN 0 WHEN 'provider' THEN 1 ELSE 2 END,a.id")]
+            rows = db.execute("SELECT a.id,a.role,a.display_name,p.category,p.area FROM accounts a LEFT JOIN providers p ON a.id=p.id WHERE a.role IN ('customer','admin') OR p.status='approved' ORDER BY CASE a.role WHEN 'customer' THEN 0 WHEN 'provider' THEN 1 ELSE 2 END,a.id")
+            return [dict(r) for r in rows if expected_role is None or r["role"] == expected_role]
 
     def authenticate(self, token):
         if not self.demo:
@@ -136,6 +141,8 @@ class Marketplace:
             actor = db.execute("SELECT a.* FROM accounts a JOIN sessions s ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_ms>?", (hashlib.sha256(token.encode()).hexdigest(), self.clock())).fetchone()
             if not actor:
                 raise ApiError(401, "invalid_session")
+            if actor["role"] == "provider":
+                self.provider(db, actor["id"])
             return dict(actor)
 
     def logout(self, token):
@@ -210,6 +217,13 @@ class Marketplace:
         item.pop("request_key",None)
         item["scope"]=[dict(r) for r in db.execute("SELECT rate_id,name,unit,price FROM booking_scopes WHERE booking_id=? ORDER BY rate_id",(row["id"],))]
         item["estimate"]=sum(r["price"] for r in item["scope"])
+        item["events"]=[dict(r) for r in db.execute("SELECT status,at_ms FROM booking_events WHERE booking_id=? ORDER BY id",(row["id"],))]
+        item["dispute"]=as_dict(db.execute("SELECT id,status,reason,decision,created_ms FROM disputes WHERE booking_id=?",(row["id"],)).fetchone())
+        item["cancellation"]=as_dict(db.execute("SELECT reason,at_ms FROM booking_cancellations WHERE booking_id=?",(row["id"],)).fetchone())
+        item["provider_name"]=as_dict(db.execute("SELECT display_name FROM accounts WHERE id=?",(row["provider_id"],)).fetchone())
+        item["customer_name"]=as_dict(db.execute("SELECT display_name FROM accounts WHERE id=?",(row["customer_id"],)).fetchone())
+        item["provider_name"]=item["provider_name"]["display_name"] if item["provider_name"] else None
+        item["customer_name"]=item["customer_name"]["display_name"] if item["customer_name"] else None
         return item
 
     def availability(self, provider_id, day):
@@ -294,6 +308,7 @@ class Marketplace:
                 if actor["role"]=="provider" and row["status"]=="pending":
                     item.pop("address",None)
                     item.pop("customer_id",None)
+                    item.pop("customer_name",None)
                 result.append(item)
             return result
 
@@ -391,6 +406,7 @@ class Marketplace:
                 db.execute("INSERT INTO providers VALUES(?,?,?,?,?,?)",(pid,app["category"],app["area"],"approved",0,min(r["price"] for r in rates)))
                 db.executemany("INSERT INTO provider_rates VALUES(?,?,?,?,?)",[(pid,r["id"],r["name"],r["unit"],r["price"]) for r in rates])
                 result["provider_id"]=pid
+                db.execute("INSERT INTO application_providers VALUES(?,?)",(app_id,pid))
             self.audit(db,actor,"application_"+decision,app_id,self.clock())
             return result
 
@@ -423,3 +439,25 @@ class Marketplace:
         self.role(actor,"admin")
         with self.transaction(False) as db:
             return {table:[dict(r) for r in db.execute("SELECT * FROM "+table+" ORDER BY "+order+" DESC")] for table,order in (("applications","created_ms"),("disputes","created_ms"),("audit","id"))}
+
+    def customer_applications(self,actor):
+        self.role(actor,"customer")
+        with self.transaction(False) as db:
+            return [dict(r) for r in db.execute("SELECT a.id,a.category,a.area,a.status,a.created_ms,l.provider_id FROM applications a LEFT JOIN application_providers l ON a.id=l.application_id WHERE applicant_id=? ORDER BY created_ms DESC",(actor["id"],))]
+
+    def cancel_with_reason(self,actor,booking_id,reason):
+        reason=require_text(reason,3,300)
+        at=self.clock()
+        with self.transaction() as db:
+            b=self.booking(db,booking_id)
+            self.role(actor,"customer","provider","admin")
+            if (actor["role"]=="customer" and b["customer_id"]!=actor["id"]) or (actor["role"]=="provider" and b["provider_id"]!=actor["id"]):
+                raise ApiError(403,"forbidden")
+            if b["status"] not in ("pending","accepted"):
+                raise ApiError(409,"invalid_transition")
+            db.execute("UPDATE bookings SET status='cancelled',updated_ms=? WHERE id=?",(at,booking_id))
+            db.execute("INSERT INTO booking_cancellations VALUES(?,?,?,?)",(booking_id,actor["id"],reason,at))
+            self.event(db,booking_id,actor,"cancelled",at)
+            if actor["role"]=="admin":
+                self.audit(db,actor,"cancel_booking",booking_id,at)
+            return self.present_booking(db,self.booking(db,booking_id))

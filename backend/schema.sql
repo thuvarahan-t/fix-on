@@ -57,3 +57,12 @@ CREATE TABLE IF NOT EXISTS booking_scopes(
  name TEXT NOT NULL, unit TEXT NOT NULL, price INTEGER NOT NULL CHECK(price>0),
  PRIMARY KEY(booking_id,rate_id)
 );
+
+CREATE TABLE IF NOT EXISTS booking_cancellations(
+ booking_id TEXT PRIMARY KEY REFERENCES bookings(id), actor_id TEXT NOT NULL REFERENCES accounts(id),
+ reason TEXT NOT NULL, at_ms INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS application_providers(
+ application_id TEXT PRIMARY KEY REFERENCES applications(id),
+ provider_id TEXT NOT NULL REFERENCES providers(id)
+);
