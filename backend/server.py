@@ -72,7 +72,7 @@ def make_server(marketplace, port=8080):
         def static(self,path):
             if path=="/":
                 path="/portals.html"
-            if path not in ("/index.html","/connected.html","/assets/app.css","/assets/connected.js","/assets/connected.css","/portals.html","/customer.html","/worker.html","/admin.html","/assets/portals.css","/assets/portal-core.js","/assets/portal-customer.js","/assets/portal-worker.js","/assets/portal-admin.js","/assets/portal-i18n.js") and not path.startswith("/assets/photos/"):
+            if path not in ("/index.html","/connected.html","/assets/app.css","/assets/connected.js","/assets/connected.css","/portals.html","/customer.html","/worker.html","/admin.html","/assets/portals.css","/assets/portal-core.js","/assets/portal-customer.js","/assets/portal-worker.js","/assets/portal-admin.js","/assets/portal-i18n.js","/assets/brand-icon.svg","/assets/brand-lockup.svg") and not path.startswith("/assets/photos/"):
                 raise ApiError(404,"not_found")
             candidate=(ROOT/path.lstrip("/")).resolve()
             if not candidate.is_relative_to(ROOT) or (path.startswith("/assets/photos/") and (not candidate.is_relative_to(ROOT/"assets"/"photos") or candidate.suffix!=".webp")) or not candidate.is_file():
