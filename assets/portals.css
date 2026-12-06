@@ -43,3 +43,11 @@ body[data-role=customer] .portal-layout{display:block;max-width:1248px}body[data
 @media(min-width:801px) and (max-width:1100px){body[data-role=customer] .header-nav{display:none}body[data-role=customer] .mobile-nav{display:flex;position:fixed;z-index:30;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);justify-content:space-around;padding:6px 10px;gap:8px}body[data-role=customer] .mobile-nav button{border:0;background:white;min-width:0;flex:1;display:grid;justify-items:center;gap:4px;padding:5px;min-height:45px;font-size:11px;color:var(--muted);border-radius:8px}body[data-role=customer] .mobile-nav button[aria-current=page]{background:var(--amber-soft);color:var(--ink);font-weight:750}body[data-role=customer] .portal-main{padding-bottom:85px}body[data-role=customer] .portal-footer{padding-bottom:80px}body[data-role=customer] .toast{bottom:80px}}
 
 @media(max-width:800px){.btn.small{min-height:44px}.day-chip button{min-width:44px;min-height:44px}.filter-tabs button{min-height:44px}}
+
+/* Long Tamil/Sinhala navigation labels must stay inside the desktop header. */
+body[data-role=customer] .role-name,body[data-role=customer] .hub-link{display:none}
+body[data-role=customer] .header-actions{flex:0 0 auto;margin-left:0}
+body[data-role=customer] .header-nav{flex:1 1 auto;min-width:0;gap:12px;justify-content:center}
+body[data-role=customer] .header-nav button{white-space:normal;min-width:0;overflow-wrap:anywhere;line-height:1.4;text-align:center;font-size:12.5px}
+@media(max-width:1100px){body[data-role=customer] .header-actions{margin-left:auto}}
+@media(max-width:520px){body[data-role=customer] .header-actions{margin-left:0}}

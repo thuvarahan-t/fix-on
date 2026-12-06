@@ -56,6 +56,10 @@ def no_overflow(p,widths=(320,390,768,1024,1440)):
         p.set_viewport_size({"width":w,"height":900})
         p.wait_for_timeout(30)
         bad=p.evaluate("document.documentElement.scrollWidth>innerWidth+2")
+        if bad:
+            overflow=p.evaluate("()=>[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+2||r.left<-2)}).slice(0,18).map(e=>({tag:e.tagName,cls:String(e.className),right:Math.round(e.getBoundingClientRect().right),text:e.textContent?.slice(0,55)}))")
+            print("OVERFLOW",p.url,w,p.locator("html").get_attribute("lang"),overflow,flush=True)
+            p.screenshot(path=str(OUT/f"overflow-{w}.png"),full_page=True)
         assert not bad,f"Page overflow {p.url} at {w}px"
 
 def language_checks(p,name):
